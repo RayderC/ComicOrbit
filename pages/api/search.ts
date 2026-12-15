@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { getApiSession } from "../../lib/auth";
-import { multiSearch, MANGA_SOURCES } from "../../lib/downloader/sources";
+import { multiSearch, SOURCES } from "../../lib/downloader/sources";
 import { checkRateLimit } from "../../lib/rateLimit";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -17,14 +17,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const q = (req.query.q || "").toString().trim();
-  const type = (req.query.type || "").toString();
+  const source = (req.query.source || "mangafreak").toString();
+  if (!SOURCES[source]) {
+    res.status(400).json({ message: "Unknown source" });
+    return;
+  }
   if (!q) {
     res.json({ results: [] });
     return;
   }
 
-  const sources = Array.from(MANGA_SOURCES);
-
-  const results = await multiSearch(sources, q);
-  res.json({ results });
+  const errors: string[] = [];
+  const results = await multiSearch([source], q.slice(0, 200), errors);
+  res.json({ results, errors });
 }

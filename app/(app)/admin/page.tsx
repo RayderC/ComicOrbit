@@ -7,6 +7,7 @@ import Icon from "@/app/components/Icon";
 import { useMe } from "@/app/components/MeContext";
 import { BackupsCard, SsoSetup, UpdateNotice } from "@/app/components/OpsCards";
 import PushSection from "./PushSection";
+import SourcesSection from "./SourcesSection";
 import UsersSection, { type AdminUser } from "./UsersSection";
 
 /** One admin page, laid out like NitroLog's and AstroFit's: accounts, then everything else in sections. */
@@ -39,6 +40,7 @@ function Admin() {
       <UpdateNotice />
       <UsersSection users={users} reload={reload} creating={creating} setCreating={setCreating} />
 
+      <SourcesSection />
       <PushSection prefill={prefill} />
       <SsoSetup appName="ComicOrbit" />
       <BackupsCard />

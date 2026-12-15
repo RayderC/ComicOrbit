@@ -11,6 +11,7 @@ const PATHS: Record<string, React.ReactNode> = {
   plus: <><path d="M12 5v14M5 12h14" /></>,
   play: <><path d="M7 4l13 8-13 8z" /></>,
   download: <><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></>,
+  upload: <><path d="M12 15V3M7 8l5-5 5 5M4 21h16" /></>,
   menu: <><path d="M3 6h18M3 12h18M3 18h18" /></>,
   edit: <><path d="M4 20h4L19 9l-4-4L4 16z" /></>,
   refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" /></>,

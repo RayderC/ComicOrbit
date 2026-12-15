@@ -1,11 +1,16 @@
 import { mangafreakSource } from "./mangafreak";
+import { getcomicsSource } from "./getcomics";
+import { annasSource } from "./annas";
 import type { Source, SearchResult } from "./types";
 
 export const SOURCES: Record<string, Source> = {
   mangafreak: mangafreakSource,
+  getcomics: getcomicsSource,
+  annas: annasSource,
 };
 
 export const MANGA_SOURCES = ["mangafreak"] as const;
+export const COMIC_SOURCES = ["getcomics", "annas"] as const;
 
 export function getSource(id: string): Source {
   const s = SOURCES[id];
@@ -14,15 +19,16 @@ export function getSource(id: string): Source {
 }
 
 // Run search across multiple sources in parallel, return combined results.
-// Sources that throw or time out are silently skipped.
-export async function multiSearch(sourceIds: string[], query: string): Promise<SearchResult[]> {
+// A source that throws or times out adds its error to `errors` instead, so the page can say why it's empty.
+export async function multiSearch(sourceIds: string[], query: string, errors: string[] = []): Promise<SearchResult[]> {
   const all = await Promise.allSettled(
-    sourceIds.map((id) => withTimeout(SOURCES[id]?.search(query) ?? Promise.resolve([]), 15000))
+    sourceIds.map((id) => withTimeout(SOURCES[id]?.search(query) ?? Promise.resolve([]), 45000))
   );
   const results: SearchResult[] = [];
-  for (const r of all) {
+  all.forEach((r, i) => {
     if (r.status === "fulfilled") results.push(...r.value);
-  }
+    else errors.push(`${SOURCES[sourceIds[i]]?.label ?? sourceIds[i]}: ${(r.reason as Error)?.message || "failed"}`);
+  });
   return results;
 }
 

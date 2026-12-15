@@ -30,7 +30,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  serverExternalPackages: ["better-sqlite3", "yauzl", "archiver"],
+  serverExternalPackages: ["better-sqlite3", "yauzl", "archiver", "node-unrar-js", "undici"],
+  // node-unrar-js loads its WebAssembly from disk at run time, which the file tracer can't see.
+  outputFileTracingIncludes: {
+    "/api/**/*": ["./node_modules/node-unrar-js/dist/js/unrar.wasm"],
+    "/*": ["./node_modules/node-unrar-js/dist/js/unrar.wasm"],
+  },
   // Fix Turbopack workspace root detection when next is not at the filesystem root.
   turbopack: {
     root: path.resolve(__dirname),

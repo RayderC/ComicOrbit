@@ -3657,3 +3657,51 @@ a.row-title:hover { color: var(--accent-cyan); }
   content: ''; position: absolute; top: 8px; left: 8px; width: 14px; height: 14px; pointer-events: none;
   border-top: 1px solid rgba(34, 211, 238, 0.5); border-left: 1px solid rgba(34, 211, 238, 0.5);
 }
+
+/* ===================== COMICORBIT: UPLOAD + SOURCES ===================== */
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  margin-top: 8px;
+  text-align: center;
+  border: 2px dashed var(--border-bright);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.drop-zone:hover, .drop-zone:focus-visible { border-color: var(--primary-light); outline: none; }
+.drop-zone--over { border-color: var(--accent-cyan); background: var(--accent-cyan-glow); color: var(--text); }
+
+.upload-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.upload-row {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.upload-row--done { border-color: rgba(34, 197, 94, 0.35); }
+.upload-row--error { border-color: var(--danger-border); }
+.upload-row-name { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 8px; min-width: 0; }
+.upload-row-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-row-fields { display: flex; gap: 8px; align-items: center; }
+.upload-row-fields .form-input { padding: 6px 10px; font-size: 13px; }
+.upload-num { width: 76px; flex: none; }
+.upload-row-status { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+
+.search-result-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.add-into { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.add-into .admin-select { max-width: 260px; }
+
+.source-test { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-size: 12px; }
+.test-ok { color: var(--success); }
+
+@media (max-width: 640px) {
+  .search-result-actions { flex-direction: row; flex-wrap: wrap; }
+  .upload-row-fields { flex-wrap: wrap; }
+}

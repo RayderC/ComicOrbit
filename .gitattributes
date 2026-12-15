@@ -3,3 +3,7 @@
 
 # Shell scripts must always be LF so they run correctly in Docker/Linux
 *.sh text eol=lf
+
+# Test fixtures are archives
+*.cbr binary
+*.cbz binary

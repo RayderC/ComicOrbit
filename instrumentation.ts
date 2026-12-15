@@ -26,9 +26,12 @@ export async function register() {
   const { nightlyBackup } = await import("./lib/backupCore");
   const { backupConfig } = await import("./lib/backup");
   const { checkForUpdate } = await import("./lib/updateCore");
+  const { uploadStage, purgeWork } = await import("./lib/importMedia");
   const jobs = async () => {
     await nightlyBackup(backupConfig).catch((e) => console.error("[backup] nightly copy failed", e));
     await checkForUpdate("rayderc/comicorbit");
+    // Uploads nobody finished or imported, and scratch folders left by a crash.
+    try { uploadStage().purgeStale(); purgeWork(); } catch (e) { console.warn("[upload] cleanup:", e); }
   };
   setTimeout(jobs, 60_000).unref();
   setInterval(jobs, 60 * 60 * 1000).unref();

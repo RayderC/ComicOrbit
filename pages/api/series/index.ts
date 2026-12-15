@@ -76,7 +76,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return;
     }
 
-    const { title, source, source_url, description, cover } = req.body ?? {};
+    const { title, source, source_url, description, cover, into_series_id } = req.body ?? {};
     if (typeof title !== "string" || !title.trim() || typeof source !== "string" || !source || !source_url) {
       res.status(400).json({ message: "Missing field(s)" });
       return;
@@ -105,20 +105,37 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       res.status(400).json({ message: "source_url points to a disallowed address" });
       return;
     }
-    try { getSource(source); } catch {
+    let src;
+    try { src = getSource(source); } catch {
       res.status(400).json({ message: `Unknown source: ${source}` });
+      return;
+    }
+
+    // "Add to series": fetch this into a series you already have, leaving its details alone.
+    if (into_series_id != null && into_series_id !== "") {
+      const target = Number(into_series_id);
+      if (!Number.isInteger(target) || !db.prepare("SELECT 1 FROM series WHERE id = ?").get(target)) {
+        res.status(400).json({ message: "That series doesn't exist" });
+        return;
+      }
+      db.prepare("INSERT INTO download_queue (series_id, status, source, source_url) VALUES (?, 'queued', ?, ?)").run(target, source, source_url);
+      res.status(201).json({ id: target, queued: true });
       return;
     }
 
     const slug = uniqueSlug(title);
     const cfg = db.prepare("SELECT value FROM site_config WHERE key = ?");
     const mangaDir = (cfg.get("MANGA_DIRECTORY") as { value: string } | undefined)?.value || "/Manga";
-    const folder = path.join(mangaDir, sanitizeFsName(title));
+    // A folder no other series uses, so two series with the same name never share files.
+    let folder = path.join(mangaDir, sanitizeFsName(title));
+    for (let i = 2; db.prepare("SELECT 1 FROM series WHERE series_folder = ?").get(folder); i++) {
+      folder = path.join(mangaDir, `${sanitizeFsName(title)} (${i})`);
+    }
 
     const info = db.prepare(`
       INSERT INTO series (slug, title, type, source, source_url, description, cover_path, status, series_folder)
-      VALUES (?, ?, 'manga', ?, ?, ?, '', 'unknown', ?)
-    `).run(slug, title, source, source_url, typeof description === "string" ? description.slice(0, 10_000) : "", folder);
+      VALUES (?, ?, ?, ?, ?, ?, '', 'unknown', ?)
+    `).run(slug, title, src.type, source, source_url, typeof description === "string" ? description.slice(0, 10_000) : "", folder);
 
     const seriesId = info.lastInsertRowid as number;
 

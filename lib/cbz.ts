@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import { ZipArchive } from "archiver";
 import yauzl, { ZipFile, Entry } from "yauzl";
+import { Transform } from "stream";
+import { pipeline } from "stream/promises";
 
 const IMG_EXT = /\.(jpg|jpeg|png|webp|gif)$/i;
 
@@ -50,7 +52,7 @@ export async function writeCbz(
   await fs.promises.rename(tmpPath, filePath);
 }
 
-function sniffImageExt(buf: Buffer): string {
+export function sniffImageExt(buf: Buffer): string {
   if (buf.length < 4) return ".jpg";
   if (buf[0] === 0xff && buf[1] === 0xd8) return ".jpg";
   if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return ".png";
@@ -143,7 +145,7 @@ export function countCbzPages(cbzPath: string): Promise<number> {
 }
 
 // Natural sort so "page 2" comes before "page 10".
-function naturalCompare(a: string, b: string): number {
+export function naturalCompare(a: string, b: string): number {
   const ax: (string | number)[] = [];
   const bx: (string | number)[] = [];
   a.replace(/(\d+)|(\D+)/g, (_, n, s) => { ax.push(n ? parseInt(n, 10) : s.toLowerCase()); return ""; });
@@ -157,3 +159,103 @@ function naturalCompare(a: string, b: string): number {
   return ax.length - bx.length;
 }
 
+
+// ── Helpers for importing files people upload or that sources hand over whole ──
+
+/** Packs image files from disk into a CBZ, page order = the order given. Streams, so a big volume isn't held in memory. */
+export async function writeCbzFromFiles(
+  filePath: string,
+  images: string[],
+  comicInfoXml?: string,
+): Promise<void> {
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.part`;
+  await new Promise<void>((resolve, reject) => {
+    const out = fs.createWriteStream(tmpPath);
+    const archive = new ZipArchive({ zlib: { level: 0 } });
+    out.on("close", () => resolve());
+    out.on("error", reject);
+    archive.on("error", reject);
+    archive.pipe(out);
+    const pad = Math.max(3, String(images.length).length);
+    images.forEach((img, i) => {
+      const head = Buffer.alloc(12);
+      const fd = fs.openSync(img, "r");
+      try { fs.readSync(fd, head, 0, 12, 0); } finally { fs.closeSync(fd); }
+      archive.file(img, { name: `${String(i + 1).padStart(pad, "0")}${sniffImageExt(head)}` });
+    });
+    if (comicInfoXml) archive.append(comicInfoXml, { name: "ComicInfo.xml" });
+    archive.finalize();
+  });
+  await fs.promises.rename(tmpPath, filePath);
+}
+
+export interface ZipFileEntry { name: string; size: number; }
+
+/** Every file in a zip (folders left out), with its unpacked size. Unsafe names are dropped. */
+export function listZipEntries(zipPath: string, maxEntries = 20_000): Promise<ZipFileEntry[]> {
+  return new Promise((resolve, reject) => {
+    yauzl.open(zipPath, { lazyEntries: true }, (err, zip) => {
+      if (err || !zip) return reject(err || new Error("That isn't a readable zip file"));
+      const out: ZipFileEntry[] = [];
+      zip.on("error", reject);
+      zip.on("entry", (e: Entry) => {
+        if (out.length >= maxEntries) { zip.close(); return reject(new Error(`The archive has more than ${maxEntries} files`)); }
+        if (!e.fileName.endsWith("/") && isSafeEntryName(e.fileName)) out.push({ name: e.fileName, size: e.uncompressedSize });
+        zip.readEntry();
+      });
+      zip.on("end", () => resolve(out));
+      zip.readEntry();
+    });
+  });
+}
+
+/**
+ * Unpacks the chosen entries into destDir under flat, safe names (folders become "a__b.jpg").
+ * Stops with an error past maxEntryBytes for one file or maxTotalBytes in all, whatever the
+ * zip's headers claim, so a zip bomb can't fill the disk.
+ */
+export function extractZipEntries(
+  zipPath: string,
+  want: (name: string) => boolean,
+  destDir: string,
+  limits: { maxEntryBytes: number; maxTotalBytes: number },
+): Promise<{ name: string; file: string }[]> {
+  fs.mkdirSync(destDir, { recursive: true });
+  return new Promise((resolve, reject) => {
+    yauzl.open(zipPath, { lazyEntries: true }, (err, zip) => {
+      if (err || !zip) return reject(err || new Error("That isn't a readable zip file"));
+      const out: { name: string; file: string }[] = [];
+      let total = 0;
+      let failed = false;
+      const fail = (e: Error) => { if (!failed) { failed = true; zip.close(); reject(e); } };
+      zip.on("error", fail);
+      zip.on("entry", (e: Entry) => {
+        if (e.fileName.endsWith("/") || !isSafeEntryName(e.fileName) || !want(e.fileName)) { zip.readEntry(); return; }
+        const flat = `${String(out.length).padStart(5, "0")}_${e.fileName.replace(/[\\/]+/g, "__").replace(/[^\w.\- ]/g, "_")}`.slice(0, 180);
+        const file = path.join(destDir, flat);
+        zip.openReadStream(e, (e2, stream) => {
+          if (e2 || !stream) return fail(e2 || new Error("Couldn't read a file in the archive"));
+          let n = 0;
+          // One pipeline with a byte-counting step: it handles back-pressure properly, which a
+          // "data" listener next to pipe() doesn't (the stream stalled mid-file on big packs).
+          const guard = new Transform({
+            transform(c: Buffer, _enc, cb) {
+              n += c.length;
+              total += c.length;
+              if (n > limits.maxEntryBytes || total > limits.maxTotalBytes) cb(new Error("The archive unpacks to more than is allowed (possible zip bomb)"));
+              else cb(null, c);
+            },
+          });
+          pipeline(stream, guard, fs.createWriteStream(file)).then(() => {
+            if (failed) return;
+            out.push({ name: e.fileName, file });
+            zip.readEntry();
+          }, (x: Error) => fail(x));
+        });
+      });
+      zip.on("end", () => { if (!failed) resolve(out); });
+      zip.readEntry();
+    });
+  });
+}

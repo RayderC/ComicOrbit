@@ -174,6 +174,9 @@ function open(): Database.Database {
       ok INTEGER NOT NULL DEFAULT 1
     )`,
     `CREATE INDEX IF NOT EXISTS idx_sign_ins_user ON sign_ins(user_id, at)`,
+    // "Add to series": a job that fetches from another source than the series' own.
+    `ALTER TABLE download_queue ADD COLUMN source TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE download_queue ADD COLUMN source_url TEXT NOT NULL DEFAULT ''`,
   ];
 
   if (!isBuildPhase) {

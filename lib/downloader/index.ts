@@ -9,6 +9,7 @@ import { publish, remove } from "./progress";
 import { enqueueChapterNotification } from "../notificationOutbox";
 import { buildComicInfoXml } from "../comicinfo";
 import type { Source } from "./sources/types";
+import { importIntoSeries } from "../importMedia";
 
 const POLL_MS = 5000;
 let running = false;
@@ -27,6 +28,9 @@ interface SeriesRow {
 interface QueueRow {
   id: number;
   series_id: number;
+  /** Set when this job fetches from somewhere other than the series' own source ("Add to series"). */
+  source: string;
+  source_url: string;
 }
 
 export function startWorker() {
@@ -65,7 +69,7 @@ async function loop() {
 
 function nextJob(): QueueRow | null {
   const row = db.prepare(`
-    SELECT id, series_id FROM download_queue
+    SELECT id, series_id, source, source_url FROM download_queue
     WHERE status IN ('queued', 'downloading')
     ORDER BY added_at ASC LIMIT 1
   `).get() as QueueRow | undefined;
@@ -177,9 +181,14 @@ async function runJob(job: QueueRow): Promise<void> {
     return;
   }
 
+  // "Add to series" jobs fetch one thing from another source into this series, and leave the series' own details alone.
+  const override = !!(job.source && job.source_url);
+  const sourceId = override ? job.source : s.source;
+  const sourceUrl = override ? job.source_url : s.source_url;
+
   let source: Source;
   try {
-    source = getSource(s.source);
+    source = getSource(sourceId);
   } catch (e) {
     setStatus(job.id, { status: "error", error_message: (e as Error).message });
     return;
@@ -189,15 +198,16 @@ async function runJob(job: QueueRow): Promise<void> {
 
   const folder = ensureSeriesFolder(s);
 
-  // Refresh metadata + cover.
-  try {
+  // Refresh metadata + cover. What a source doesn't know (blank description, no tags) doesn't wipe what's there.
+  if (!override) try {
     const meta = await source.getMetadata(s.source_url);
     db.prepare(`
-      UPDATE series SET description = ?, status = ?, one_shot = ?, updated_at = datetime('now')
+      UPDATE series SET description = COALESCE(NULLIF(?, ''), description),
+        status = CASE WHEN ? = 'unknown' THEN status ELSE ? END, one_shot = ?, updated_at = datetime('now')
       WHERE id = ?
-    `).run(meta.description || "", meta.status || "unknown", meta.oneShot ? 1 : 0, s.id);
+    `).run(meta.description || "", meta.status || "unknown", meta.status || "unknown", meta.oneShot ? 1 : 0, s.id);
 
-    // Sync tags (replace).
+    // Sync tags (replace), when the source has any.
     const txn = db.transaction((tags: string[]) => {
       db.prepare("DELETE FROM series_tags WHERE series_id = ?").run(s.id);
       const ins = db.prepare("INSERT OR IGNORE INTO series_tags (series_id, tag) VALUES (?, ?)");
@@ -206,7 +216,7 @@ async function runJob(job: QueueRow): Promise<void> {
         if (tag) ins.run(s.id, tag);
       }
     });
-    txn(meta.tags);
+    if (meta.tags.length) txn(meta.tags);
 
     await downloadCoverIfMissing({ ...s, one_shot: meta.oneShot ? 1 : 0 }, folder, meta.cover);
   } catch (e) {
@@ -222,7 +232,7 @@ async function runJob(job: QueueRow): Promise<void> {
 
   let chapters;
   try {
-    chapters = await source.listChapters(series.source_url);
+    chapters = await source.listChapters(sourceUrl);
   } catch (e) {
     setStatus(job.id, { status: "error", error_message: `listChapters: ${(e as Error).message}` });
     return;
@@ -238,7 +248,8 @@ async function runJob(job: QueueRow): Promise<void> {
     (db.prepare("SELECT number FROM chapters WHERE series_id = ?").all(s.id) as { number: number }[])
       .map((r) => r.number)
   );
-  const todo = chapters.filter((c) => !have.has(c.number));
+  // A file someone picked to add to this series always goes in (under the next free number if needed).
+  const todo = override ? chapters : chapters.filter((c) => !have.has(c.number));
 
   if (todo.length === 0) {
     setStatus(job.id, { status: "done", progress_pct: 100, current_chapter: "up to date" });
@@ -280,6 +291,34 @@ async function runJob(job: QueueRow): Promise<void> {
         setStatus(job.id, { progress_pct: pct });
       }, controller.signal);
 
+      // Whole files (GetComics, Anna's): converted and filed by the same code as uploads.
+      // A pack becomes several chapters; issues already in the series are skipped.
+      if (payload.kind === "files" || payload.kind === "archive") {
+        let inputs: { file: string; name: string }[];
+        let tmpDir = "";
+        if (payload.kind === "files") {
+          inputs = payload.files;
+          tmpDir = payload.dir;
+        } else {
+          tmpDir = path.join(folder, `.dl-${job.id}-${Date.now()}`);
+          fs.mkdirSync(tmpDir, { recursive: true });
+          const f = path.join(tmpDir, `file.${payload.ext}`);
+          fs.writeFileSync(f, payload.data);
+          inputs = [{ file: f, name: `${series.title} ${ch.number}.${payload.ext}` }];
+        }
+        try {
+          // A file someone picked to add to this series goes in even if its number is taken (next free number);
+          // the series' own downloads skip what it already has.
+          const r = await importIntoSeries(s.id, inputs, { number: ch.number, onExisting: override ? "renumber" : "skip", consumeInputs: true });
+          if (r.added.length === 0 && r.skipped.length === 0) throw new Error("nothing readable in the download");
+        } finally {
+          if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+        completed++;
+        if (completed < todo.length) await sleep(1500);
+        continue;
+      }
+
       if (payload.kind === "unsupported_host") {
         setStatus(job.id, {
           status: "error",
@@ -310,14 +349,8 @@ async function runJob(job: QueueRow): Promise<void> {
         oneShot: series.one_shot === 1,
       });
 
-      let finalTarget = target;
-      if (payload.kind === "images") {
-        await writeCbz(target, payload.images, comicInfo);
-      } else {
-        // archive: write to disk; if it's a .zip / .cbz / .cbr keep as-is, renamed.
-        finalTarget = target.replace(/\.cbz$/, `.${payload.ext === "cbr" ? "cbr" : "cbz"}`);
-        fs.writeFileSync(finalTarget, payload.data);
-      }
+      const finalTarget = target;
+      await writeCbz(target, payload.images, comicInfo);
 
       // Basic integrity check: reject zero-byte or suspiciously tiny files.
       try {
@@ -401,7 +434,8 @@ export async function scanAllSeries(): Promise<void> {
     "SELECT id, source, source_url FROM series WHERE source_url != ''"
   ).all() as { id: number; source: string; source_url: string }[];
   // Series from a source that was removed stay readable; there's just nothing to check them against.
-  const scannable = allSeries.filter((s) => SOURCES[s.source]);
+  // Nor is there for uploads, or a source whose entries are one fixed file.
+  const scannable = allSeries.filter((s) => SOURCES[s.source] && SOURCES[s.source].checksForNew !== false);
 
   console.log(`[downloader] scanning ${scannable.length} series for new chapters`);
   let queued = 0;

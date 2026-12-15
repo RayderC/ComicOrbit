@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import pLimit from "p-limit";
 import { isSafeExternalUrl, isSafeExternalUrlResolved } from "../../safeUrl";
+import { sourceFetch } from "../../sourceFetch";
 import type {
   ChapterPayload,
   ChapterRef,
@@ -66,7 +67,7 @@ export const mangafreakSource: Source = {
   type: "manga",
 
   async search(query: string): Promise<SearchResult[]> {
-    const res = await fetch(`${BASE}/Find/${encodeURIComponent(query)}`, { headers: UA, signal: AbortSignal.timeout(30_000) });
+    const res = await sourceFetch(`${BASE}/Find/${encodeURIComponent(query)}`, { headers: UA, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) return [];
     const html = await res.text();
     const $ = cheerio.load(html);
@@ -101,7 +102,7 @@ export const mangafreakSource: Source = {
 
   async getMetadata(url: string): Promise<SeriesMetadata> {
     if (!(await isSafeExternalUrlResolved(url))) throw new Error("Series URL points to a disallowed address");
-    const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) });
+    const res = await sourceFetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`MangaFreak metadata failed: ${res.status}`);
     const html = await res.text();
     const $ = cheerio.load(html);
@@ -135,7 +136,7 @@ export const mangafreakSource: Source = {
 
   async listChapters(url: string): Promise<ChapterRef[]> {
     if (!(await isSafeExternalUrlResolved(url))) throw new Error("Series URL points to a disallowed address");
-    const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) });
+    const res = await sourceFetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(`MangaFreak list failed: ${res.status}`);
     const html = await res.text();
     const $ = cheerio.load(html);
@@ -163,7 +164,7 @@ export const mangafreakSource: Source = {
   },
 
   async fetchChapter(ref: ChapterRef, onProgress: ProgressFn, signal): Promise<ChapterPayload> {
-    let urls: string[] = [];
+    const urls: string[] = [];
     // officialPageCount comes from MangaFreak's own page-selector dropdown.
     // It reflects only real manga pages — promotional images beyond this count are excluded.
     let officialPageCount = 0;
@@ -171,7 +172,7 @@ export const mangafreakSource: Source = {
     // Strategy 1: scrape the chapter page
     try {
       const pageRes = (await isSafeExternalUrlResolved(ref.externalId))
-        ? await fetch(ref.externalId, { headers: UA, signal })
+        ? await sourceFetch(ref.externalId, { headers: UA, signal })
         : null;
       if (pageRes?.ok) {
         const html = await pageRes.text();
@@ -258,7 +259,7 @@ export const mangafreakSource: Source = {
         let pageOk = false;
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
-            const head = await fetch(u, { method: "HEAD", headers: UA, signal });
+            const head = await sourceFetch(u, { method: "HEAD", headers: UA, signal });
             if (head.status === 404) break; // Definitive miss — no retry
             if (head.ok && (head.headers.get("content-type") || "").startsWith("image/")) {
               pageOk = true;
@@ -311,7 +312,7 @@ async function fetchWithRetry(url: string, signal?: AbortSignal, attempts = 3): 
       // Combine job abort signal with a per-attempt 30s timeout.
       const perAttempt = AbortSignal.timeout(30_000);
       const combined = signal ? AbortSignal.any([signal, perAttempt]) : perAttempt;
-      const r = await fetch(url, { headers: UA, signal: combined });
+      const r = await sourceFetch(url, { headers: UA, signal: combined });
       if (r.ok) return r;
       lastErr = new Error(`HTTP ${r.status}`);
     } catch (e) {

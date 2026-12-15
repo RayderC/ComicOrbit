@@ -18,6 +18,7 @@ const NAV = [
 const ADMIN_NAV = [
   { href: "/series", label: "Series", icon: "list" },
   { href: "/add", label: "Add series", icon: "plus" },
+  { href: "/upload", label: "Upload", icon: "upload" },
   { href: "/downloads", label: "Downloads", icon: "download" },
   { href: "/admin", label: "Admin", icon: "admin" },
 ];

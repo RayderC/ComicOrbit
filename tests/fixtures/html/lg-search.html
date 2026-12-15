@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="max-age=604800, must-revalidate">
+	<meta name="rating" content="general">
+	<!--<link href="/rss/index.php" rel="alternate" type="application/rss+xml" title="News" />-->
+	<link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon">
+	<title>Library Genesis</title>
+		
+	<!--[if IE 6]>
+	
+	<![endif]-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css">	
+	
+<link href="/css/font.min.css" rel="stylesheet">	
+
+
+	<link rel="stylesheet" href="/css/dark-mode.css">
+	
+<link rel="stylesheet" type="text/css" href="../css/paginator3000.css" />
+
+
+
+
+
+</head>
+<body>    
+<nav class="navbar navbar-expand-md navbar-dark bg-secondary  mb-1">
+  
+   <a class="navbar-brand" href="/index.php">
+    <img src="/img/logo.png"  height="30" alt="">
+  </a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarCollapse">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item active">
+        <a class="nav-link" href="/community/app.php/article/news">NEWS <span class="sr-only">(current)</span></a>
+      </li>
+      <li class="nav-item active">
+        <a class="nav-link" href="/community/">FORUM <span class="sr-only">(current)</span></a>
+      </li>
+	
+      <li class="nav-item dropdown">
+<a class="btn btn-secondary dropdown-toggle" href="/community/ucp.php?mode=login" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          LOGIN
+        </a>
+        <div class="dropdown-menu" aria-labelledby="dropdown01">    
+          <a class="dropdown-item" href="/community/ucp.php?mode=register">Register</a>
+        </div>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          DOWNLOAD
+        </a>
+        <div class="dropdown-menu" aria-labelledby="dropdown01">      
+
+          <a class="dropdown-item" href="/mirrors.php">Mirrors</a>
+          <a class="dropdown-item" href="http://libgenfrialc7tguyjywa36vtrdcplwpxaw43h6o63dmmwhvavo5rqqd.onion/">TOR</a>
+
+	<div class="dropdown-divider"></div>
+         <h6 class="dropdown-header">P2P</h6>
+          <a class="dropdown-item" href="/torrents/">Torrents</a>
+          <a class="dropdown-item" href="https://ipdl.cat/data/torrents.html">Torrents status</a>
+          <a class="dropdown-item" href="/nzb/">Usenet (*.nzb)</a>
+          <a class="dropdown-item" href="/soft/">Soft</a>
+	<!--https://phillm.net/libgen-stats-table.php-->
+
+
+
+
+	<div class="dropdown-divider"></div>
+         <h6 class="dropdown-header">DB Dumps</h6>
+          <a class="dropdown-item" href="/dirlist.php?dir=dbdumps">Libgen</a>
+          <a class="dropdown-item" href="http://libgen.rs/dbdumps/">libgen.rs (gen.lib.rus.ec)</a>
+
+	<!--<div class="dropdown-divider"></div>
+ 	 <a class="dropdown-item" href="/magz0/">Unsorted magz</a>
+ 	 <a class="dropdown-item" href="/fict0/">Unsorted fiction</a>
+
+	 <a class="dropdown-item" href="/comics4/">Unsorted comics</a>
+        </div>-->
+
+      </li>
+
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="librarian.php" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          UPLOAD
+        </a>
+        <div class="dropdown-menu" aria-labelledby="dropdown01">  
+          <a class="dropdown-item" href="ftp://ftp.libgen.bz/upload/">FTP</a> 
+        </div>
+      </li>
+
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="/index.php?req=fmode:last&topics1=all" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          LAST
+        </a>
+
+        <div class="dropdown-menu" aria-labelledby="dropdown01">
+	<a class="dropdown-item" href="/index.php?req=fmode:last&topics1=all"><b>Files</b></a>
+
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=l">Libgen</a>
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=a">Scientific Articles</a> 
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=f">Fiction</a> 
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=c">Comics</a> 
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=m">Magazines</a> 
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=s">Standards</a> 
+          <a class="dropdown-item" href="/index.php?req=fmode:last&topics%5B%5D=r">Fiction RUS</a>
+	<div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="/index.php?req=mode:last&curtab=e">Editions</a> 
+          <a class="dropdown-item" href="/index.php?req=mode:last&curtab=s">Series</a>
+          <a class="dropdown-item" href="/index.php?req=mode:last&curtab=p">Publishers</a> 
+        <!--  <a class="dropdown-item" href="/index.php?req=mode:last&curtab=f">Files</a> -->
+          <a class="dropdown-item" href="/index.php?req=mode:last&curtab=a">Authors</a> 
+          <a class="dropdown-item" href="/index.php?req=mode:last&curtab=w">Works</a>
+
+
+  
+        </div>
+
+
+      </li>
+
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          OTHERS
+        </a>
+
+        <div class="dropdown-menu" aria-labelledby="dropdown01">  
+          <a class="dropdown-item" href="json.php">API</a> 
+          <a class="dropdown-item" href="rss.php">RSS</a> 
+          <a class="dropdown-item" href="top.php">Top 100 users</a> 
+          <a class="dropdown-item" href="stat.php">Stats</a>
+
+	<a class="dropdown-item" href="topics.php">Topics</a>
+
+          <a class="dropdown-item" href="batchsearchindex.php">Batch search</a>  
+          <a class="dropdown-item" href="biblioservice.php">Bibliographic services</a>
+          <a class="dropdown-item" href="https://wiki.mhut.org/software:libgen_desktop">Libgen librarian for desktop</a>
+
+
+          <a class="dropdown-item" href="/code/">Source (PHP)</a>
+          <a class="dropdown-item" href="/soft/">LG soft</a>
+          <!--<a class="dropdown-item" href="/import/">Import local files in LG format</a>-->
+          <a class="dropdown-item" href="https://z-library.se/fulltext/">Full text search</a>
+
+
+
+        </div>
+      </li>
+
+
+
+     <!-- <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="topics.php" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          Topics
+        </a>
+      </li>
+-->
+
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary dropdown-toggle" href="#" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          LINKS
+        </a>
+
+        <div class="dropdown-menu" aria-labelledby="dropdown01">  
+
+
+          
+          <a class="dropdown-item" href="http://sci-hub.ru">Sci-hub</a> 
+          <a class="dropdown-item" href="http://magzdb.org">Magzdb.org</a>
+
+          <a class="dropdown-item" href="http://nlr.ru/rlin/Periodika_rus.php">РНБ</a>
+          <a class="dropdown-item" href="http://rsl.ru/">РГБ</a>
+          <a class="dropdown-item" href="http://loc.gov/">LOC</a>
+          <a class="dropdown-item" href="https://comicvine.gamespot.com/">ComicVine</a>
+          <a class="dropdown-item" href="http://cyberleninka.ru/">Cyberleninka</a>
+          <a class="dropdown-item" href="http://lib.rus.ec/">Lib.rus.ec</a>
+          <a class="dropdown-item" href="http://flibusta.is/">Flibusta.is</a>
+          <a class="dropdown-item" href="http://goodreads.com/">Goodreads.com</a>
+          <a class="dropdown-item" href="http://worldcat.org/">Worldcat.org</a>
+          <a class="dropdown-item" href="https://wiki.archiveteam.org/">Archive team</a>
+          <a class="dropdown-item" href="https://www.reddit.com/r/libgen/">Reddit</a>
+          <a class="dropdown-item" href="http://annas-archive.org/">Anna's Archive</a>
+          <a class="dropdown-item" href="https://welib.org/">Welib</a>
+          <a class="dropdown-item" href="https://open-slum.org/">The Shadow Library Uptime Monitor</a>
+
+        </div>
+
+      </li>
+
+
+      <li class="nav-item dropdown">
+        <a class="btn btn-secondary" href="index.php?req=mode:req&curtab=e" role="button" id="dropdownMenuLink"  aria-haspopup="true" aria-expanded="false">
+          WANTED
+        </a>
+      </li>
+
+    </ul>
+  </div>
+
+  <div class="nav-link">
+
+    <div class="custom-control custom-switch">
+      <input type="checkbox" class="custom-control-input" id="darkSwitch">
+      <label class="custom-control-label" for="darkSwitch">🌓</label>
+    </div>
+    
+  </div>
+   <a class="navbar-brand" href="setlang.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&lang=ru">RU</a>
+</nav>
+<form class="card p-2 needs-validation" novalidate id="formlibgen" action="index.php" enctype="multipart/form-data" METHOD="GET">
+<div class="input-group mb-3" >
+	<input autofocus type="text" class="form-control" placeholder="Input value" name="req" aria-label="input text" aria-describedby="button-addon2" value="batman year one" required>
+	<div class="input-group-append">
+	<button class="btn btn-outline-secondary"  id="button-addon2" type="submit">&nbsp;&nbsp;&nbsp;&nbsp;&#128269;&nbsp;&nbsp;&nbsp;&nbsp;</button>
+	</div>
+
+	<div class="invalid-feedback">Input value</div>
+</div>
+
+<div class="container-fluid">
+	<div class="row">
+		<div class="col-8">	
+			<div class="d-block" id="topic">
+				<strong>Search in fields:</strong>
+				<input type="checkbox" checked class="column-input" id="colt" name="columns[]" value="t">
+				<label class="column-label" for="coltitle">Title</label>
+				<input type="checkbox" checked class="column-input" id="cola" name="columns[]" value="a">
+				<label class="column-label" for="colauthor">Author(s)</label>
+				<input type="checkbox" checked class="column-input" id="cols" name="columns[]" value="s">
+				<label class="column-label" for="colseries">Series</label>
+				<input type="checkbox"  class="column-input" id="coly" name="columns[]" value="y">
+				<label class="column-label" for="colyear">Year</label>
+				<input type="checkbox"  class="column-input" id="colp" name="columns[]" value="p">
+				<label class="column-label" for="colpublisher">Publisher</label>
+				<input type="checkbox"  class="column-input" id="coli" name="columns[]" value="i">
+				<label class="column-label" for="colisbn">ISBN</label>
+	  		</div>
+	
+	  		<div class="d-block" id="object">
+				<strong>Search in objects:</strong>
+				<input type="checkbox" checked class="column-input" id="objf" name="objects[]" value="f">
+				<label class="column-label" for="objf">Files</label>
+				<input type="checkbox" checked class="column-input" id="obje" name="objects[]" value="e">
+				<label class="column-label" for="obje">Editions</label>
+				<input type="checkbox" checked class="column-input" id="objs" name="objects[]" value="s">
+				<label class="column-label" for="objs">Series</label>
+				<input type="checkbox"  class="column-input" id="obja" name="objects[]" value="a">
+				<label class="column-label" for="obja">Authors</label>
+				<input type="checkbox"  class="column-input" id="objp" name="objects[]" value="p">
+				<label class="column-label" for="objp">Publishers</label>
+				<input type="checkbox"  class="column-input" id="objw" name="objects[]" value="w">
+				<label class="column-label" for="objw">Works</label>
+			</div>
+			<div class="d-block" id="column">
+				<strong>Search in topics :</strong>
+				<input type="checkbox"  class="column-input" id="topl" name="topics[]" value="l" >
+				<label class="column-label" for="topl">Libgen</label>
+				<input type="checkbox" checked class="column-input" id="topc" name="topics[]" value="c" >
+				<label class="column-label" for="topc">Comics</label>
+				<input type="checkbox"  class="column-input" id="topf" name="topics[]" value="f" >
+				<label class="column-label" for="topf">Fiction</label>
+				<input type="checkbox"  class="column-input" id="topa" name="topics[]" value="a" >
+				<label class="column-label" for="topa">Scientific Articles</label>
+				<input type="checkbox"  class="column-input" id="topm" name="topics[]" value="m" >
+				<label class="column-label" for="topm">Magazines</label>
+				<input type="checkbox"  class="column-input" id="topr" name="topics[]" value="r" >
+				<label class="column-label" for="topr">Fiction RUS</label>
+				<input type="checkbox"  class="column-input" id="tops" name="topics[]" value="s" >
+				<label class="column-label" for="tops">Standards</label>
+			</div>
+ 		</div>
+		<div class="col-4">
+
+			<!--<div >
+				<strong>Results per page:</strong>
+
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="res25" name="res" class="custom-control-input" value="25" checked>
+				<label class="custom-control-label" for="res25">25</label>
+				</div>
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="res50" name="res" class="custom-control-input" value="50" >
+				<label class="custom-control-label" for="res50">50</label>
+				</div>
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="res100" name="res" class="custom-control-input" value="100" >
+				<label class="custom-control-label" for="res100">100</label>
+
+				</div>
+ 			</div>
+			-->
+			<div class="d-block">
+				<table><tr><td>
+					<div class="custom-control custom-switch">
+						<input type="checkbox" class="custom-control-input" id="covers" name="covers" >
+						<label class="custom-control-label" for="covers"><strong>Show Covers</strong></label>
+						
+					</div>
+					</td><td> 
+					<div class="custom-control custom-switch">
+						<input type="checkbox" class="custom-control-input" id="showch" name="showch" >
+						<label class="custom-control-label" for="showch"><strong>Show chapters</strong></label>
+						
+					</div>
+				</td></tr></table>
+
+ 			</div>
+
+			<div class="d-block">
+
+				<div class="custom-control custom-switch">
+					<input type="checkbox" class="custom-control-input" id="gmode" name="gmode" >
+					<label class="custom-control-label" for="gmode" ><strong>Google mode <a href="#" data-toggle="modal" data-target="#googlemodemodal">?</a></strong></label>
+					
+					
+				</div>
+ 			</div>
+
+			<div >
+
+
+				<strong>Seach in files:</strong>
+
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="all" name="filesuns" class="custom-control-input" value="all" checked>
+				<label class="custom-control-label" for="all">All</label>
+				</div>
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="sort" name="filesuns" class="custom-control-input" value="sort" >
+				<label class="custom-control-label" for="sort">Only sorted</label>
+				</div>
+				<div class="custom-control custom-radio custom-control-inline">
+				<input type="radio" id="unsort" name="filesuns" class="custom-control-input" value="unsort" >
+				<label class="custom-control-label" for="unsort">Only uns.</label>
+				</div>
+
+
+
+ 			</div>
+
+ 		</div>
+	</div>
+</div>
+</form><ul class="nav nav-tabs "><li class="nav-item">
+ <a class="nav-link active " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f">Files <span class="badge badge-primary">233</span></a>
+</li><li class="nav-item">
+ <a class="nav-link  " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=e">Editions <span class="badge badge-primary">71</span></a>
+</li><li class="nav-item">
+ <a class="nav-link  " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=s">Series <span class="badge badge-primary">13</span></a>
+</li><li class="nav-item">
+ <a class="nav-link  " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=a">Authors</a>
+</li><li class="nav-item">
+ <a class="nav-link  " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=p">Publishers</a>
+</li><li class="nav-item">
+ <a class="nav-link  " href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=w">Works</a>
+</li><li class="navbar-right" style="float: right !important;"><a class="nav-link" href="/json.php?object=f&ids=1292950,1292951,1292963,1292964,1292975,1292976,1292987,1292988,1987699,1987702,1987703,1987704,1641281,1641283,1641284,1641287,1641291,1641296,1641282,65591,74580,974411,1299570,1299571,1299572,1299573,1299574,1299576,1299577,1312852,1643986,1768930,1991260,719087,1293527,1293533,1300727,1400292,1400294,1400295,1400297,884366,884367,1290977,1290978,1292952,1292953,1292954,1292955,1292956,1292957,1292958,1292960,1292965,1292966,1292967,1292968,1292969,1292970,1292971,1292973,1292977,1292978,1292979,1292980,1292981,1292982,1292983,1292985,1292989,1292990,1292991,1292992,1292993,1292994,1292995,1292997,1293528,1293529,1293530,1293534,1293535,1293536,1641374,1641375,1987700,1987701,1987705,1987771,1987772,1987773,209124,1987480,1987481,1987482,1987483,1987484,1987485,1400293,1400298,1746403,2007399,2007400,2007401,1300728,1300729,1300730,1642071,1988278,979444,1489,1490,155179,155180,506751,506752,591096,614344,435157,435160,991703,2097997,2141182,103387002,103576945,103588219,116389795,116389796,2000981,981230,1295233,1295234,1295235,1295236,1295237,1295238,1295239,1768537,1856535,1988076,2000979,2000980,2056271,2081348,686114,1180266,1710833,91103430,111900642,115769772,116556936,1987956,1987958,1992319,253003,253004,1400296,91113755,91113756,98290671,105449513,107201139,107227395,107227409,107343055,107407419,107410434,107410567,107410568,107412823,107763771,107763772,107767931,107867949,107868905,107978067,107978579,108066872,108170687,108206638,108206639,108207606,108366810,108367733,111047222,111050471,111068526,111114987,111115754,111181783,111182090,111182091,111182092,111182253,111900115,111963057,114743526,114743640,116412325,116471866,116472356,116472487,116472488,116472489,116472750,116472752,116472848,116472849,116472850,116514305,116514733,116514816,116517532,116517821,116517822,116517823,116517824,116517973,116517974,116517975,116518078,116518079,116645173,116645174,116646951,116665086,116665088,116665090,116690312,116690313,116691068,1791729,1992317"><font color="black">JSON</font></a></li> </ul><div style="text-align: center;" class="paginator" id="paginator_example_top"></div><table class="table  table-striped" id="tablelibgen"><thead><tr>
+
+<th scope="col" class="first_col"><nobr>
+ID <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=f_id&ordermode=asc">&#8597</a> 
+Time add. <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=time_added&ordermode=asc">&#8597</a> 
+Title <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=title&ordermode=asc">&#8597</a> 
+Series <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=series&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col"><nobr>Author(s) <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=author&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col"><nobr>Publisher <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=publisher&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col"><nobr>Year <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=year&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col">Language</th>
+<th scope="col">Pages</th>
+<th scope="col"><nobr>Size  <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=filesize&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col"><nobr>Ext. <a href="/index.php?req=batman+year+one&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=25&filesuns=all&curtab=f&order=extension&ordermode=asc">&#8597</a></nobr></th>
+<th scope="col">Mirrors</th>
+</tr></thead><tbody><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292950<br>Batman - Year One 01 of 04 (1986) (Hatful Of Hollow-DCP) Batman 404" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292950<br>Batman - Year One 01 of 04 (1986) (Hatful Of Hollow-DCP) Batman 404" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79301</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 01 of 04 (1986) (Hatful Of Hollow-DCP) Batman 404 <br><b>1280x2002px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>28</td>
+<td><nobr><a href="/file.php?id=1292950">14 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=6992859e12ecb26cb1ed18de5839fe56"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/6992859e12ecb26cb1ed18de5839fe56?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292951<br>Batman Year One 01 (1987) webrip - TheUndisclosed Batman 404" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292951<br>Batman Year One 01 (1987) webrip - TheUndisclosed Batman 404" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79302</span></nobr>
+<font size=1 color="gray"><br>Batman Year One 01 (1987) webrip - TheUndisclosed Batman 404 <br><b>988x1514px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1292951">10 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=5891ae469c07923a69c52ffc6b8af17a"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/5891ae469c07923a69c52ffc6b8af17a?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292963<br>Batman - Year One 02 of 04 (1986) (Hatful Of Hollow-DCP) Batman 405" href="edition.php?id=34350"><i> #405 1987-mar</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292963<br>Batman - Year One 02 of 04 (1986) (Hatful Of Hollow-DCP) Batman 405" href="edition.php?id=34350">Batman - Year One 2 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79314</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 02 of 04 (1986) (Hatful Of Hollow-DCP) Batman 405 <br><b>1280x2024px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 March</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1292963">14 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=bea775318109b72c77bd84f2cb3787d9"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/bea775318109b72c77bd84f2cb3787d9?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292964<br>Batman Year One 02 (1987) webrip - TheUndisclosed Batman 405" href="edition.php?id=34350"><i> #405 1987-mar</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292964<br>Batman Year One 02 (1987) webrip - TheUndisclosed Batman 405" href="edition.php?id=34350">Batman - Year One 2 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79315</span></nobr>
+<font size=1 color="gray"><br>Batman Year One 02 (1987) webrip - TheUndisclosed Batman 405 <br><b>988x1513px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 March</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1292964">10 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=d80b2ce2ba9d8c56a9f39177051c3d67"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/d80b2ce2ba9d8c56a9f39177051c3d67?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292975<br>Batman - Year One 03 of 04 (1986) (Hatful Of Hollow-DCP) Batman 406" href="edition.php?id=34351"><i> #406 1987-apr</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292975<br>Batman - Year One 03 of 04 (1986) (Hatful Of Hollow-DCP) Batman 406" href="edition.php?id=34351">Batman - Year One 3 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79326</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 03 of 04 (1986) (Hatful Of Hollow-DCP) Batman 406 <br><b>1280x2010px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 April</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1292975">15 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=eb271982049953b7605c12ca4b040398"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/eb271982049953b7605c12ca4b040398?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292976<br>Batman Year One 03 (1987) webrip - TheUndisclosed Batman 406" href="edition.php?id=34351"><i> #406 1987-apr</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292976<br>Batman Year One 03 (1987) webrip - TheUndisclosed Batman 406" href="edition.php?id=34351">Batman - Year One 3 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79327</span></nobr>
+<font size=1 color="gray"><br>Batman Year One 03 (1987) webrip - TheUndisclosed Batman 406 <br><b>992x1514px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 April</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1292976">11 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=cddc6f9708837c132afe1d65f8b75252"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/cddc6f9708837c132afe1d65f8b75252?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292987<br>Batman - Year One 04 of 04 (1986) (Hatful Of Hollow-DCP) Batman 407" href="edition.php?id=34352"><i> #407 1987-may</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292987<br>Batman - Year One 04 of 04 (1986) (Hatful Of Hollow-DCP) Batman 407" href="edition.php?id=34352">Batman - Year One 4 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79338</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 04 of 04 (1986) (Hatful Of Hollow-DCP) Batman 407 <br><b>1280x1990px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 May</nobr></td>
+<td>English</td>
+<td>28</td>
+<td><nobr><a href="/file.php?id=1292987">14 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=54651bdb755eb9c30ff374906b3a6bb2"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/54651bdb755eb9c30ff374906b3a6bb2?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292988<br>Batman Year One 04 (1987) webrip - TheUndisclosed Batman 407" href="edition.php?id=34352"><i> #407 1987-may</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1292988<br>Batman Year One 04 (1987) webrip - TheUndisclosed Batman 407" href="edition.php?id=34352">Batman - Year One 4 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 79339</span></nobr>
+<font size=1 color="gray"><br>Batman Year One 04 (1987) webrip - TheUndisclosed Batman 407 <br><b>980x1504px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 May</nobr></td>
+<td>English</td>
+<td>26</td>
+<td><nobr><a href="/file.php?id=1292988">11 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=28d387c666d4569d89c6b82626116549"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/28d387c666d4569d89c6b82626116549?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987699<br>Batman - Year One 01 (of 04) (Batman 404 - 1987) (webrip - Empire)" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987699<br>Batman - Year One 01 (of 04) (Batman 404 - 1987) (webrip - Empire)" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 774051</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 01 (of 04) (Batman 404 - 1987) (webrip - Empire) <br><b>954x1466px 144dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1987699">9 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=306d0bcb0ec8df13f607301dd7ce04b5"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/306d0bcb0ec8df13f607301dd7ce04b5?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987702<br>Batman - Year One 02 (of 04) (Batman 405 - 1987) (webrip - Empire)" href="edition.php?id=34350"><i> #405 1987-mar</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987702<br>Batman - Year One 02 (of 04) (Batman 405 - 1987) (webrip - Empire)" href="edition.php?id=34350">Batman - Year One 2 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 774054</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 02 (of 04) (Batman 405 - 1987) (webrip - Empire) <br><b>954x1466px 144dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 March</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1987702">9 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=109dfe734f8a05bc910b294d2e1b5f89"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/109dfe734f8a05bc910b294d2e1b5f89?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987703<br>Batman - Year One 03 (of 04) (Batman 406 - 1987) (webrip - Empire)" href="edition.php?id=34351"><i> #406 1987-apr</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987703<br>Batman - Year One 03 (of 04) (Batman 406 - 1987) (webrip - Empire)" href="edition.php?id=34351">Batman - Year One 3 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 774055</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 03 (of 04) (Batman 406 - 1987) (webrip - Empire) <br><b>954x1466px 144dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 April</nobr></td>
+<td>English</td>
+<td>23</td>
+<td><nobr><a href="/file.php?id=1987703">10 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=079d52c2ef56a0ef29d71d27eb601ad1"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/079d52c2ef56a0ef29d71d27eb601ad1?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987704<br>Batman - Year One 04 (of 04) (Batman 407 - 1987) (webrip - Empire)" href="edition.php?id=34352"><i> #407 1987-may</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-04-26/2021-06-18; ID: 1987704<br>Batman - Year One 04 (of 04) (Batman 407 - 1987) (webrip - Empire)" href="edition.php?id=34352">Batman - Year One 4 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 774056</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One 04 (of 04) (Batman 407 - 1987) (webrip - Empire) <br><b>954x1466px 144dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 May</nobr></td>
+<td>English</td>
+<td>26</td>
+<td><nobr><a href="/file.php?id=1987704">10 MB</a></nobr></td>
+<td>cbz</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=59b2bdbf4c0431b00482922aabb38500"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/59b2bdbf4c0431b00482922aabb38500?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641281<br>Batman-Year One 001 (1987) digital" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641281<br>Batman-Year One 001 (1987) digital" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427633</span></nobr>
+<font size=1 color="gray"><br>Batman-Year One 001 (1987) digital <br><b>990x1526px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>22</td>
+<td><nobr><a href="/file.php?id=1641281">10 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=4dd372c14f89bf540654487299c3b33a"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/4dd372c14f89bf540654487299c3b33a?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-09-24/2021-06-18; ID: 1641283<br>Batman - Year One" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-09-24/2021-06-18; ID: 1641283<br>Batman - Year One" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427635</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One <br><b>1200x1810px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>94</td>
+<td><nobr><a href="/file.php?id=1641283">38 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=97ece2c00b7a2dee0c288ac9da1bc0cd"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/97ece2c00b7a2dee0c288ac9da1bc0cd?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-09-24/2021-06-18; ID: 1641284<br>Batman - Year One TPB (1986) (Hatful Of Hollow-DCP)" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-09-24/2021-06-18; ID: 1641284<br>Batman - Year One TPB (1986) (Hatful Of Hollow-DCP)" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427636</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One TPB (1986) (Hatful Of Hollow-DCP) <br><b>1280x2015px 300dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>101</td>
+<td><nobr><a href="/file.php?id=1641284">57 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=f599064c2cbb9537b198386eb81e4a29"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/f599064c2cbb9537b198386eb81e4a29?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641287<br>Batman-Year One 002 (1987) digital" href="edition.php?id=34350"><i> #405 1987-mar</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641287<br>Batman-Year One 002 (1987) digital" href="edition.php?id=34350">Batman - Year One 2 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427639</span></nobr>
+<font size=1 color="gray"><br>Batman-Year One 002 (1987) digital <br><b>994x1528px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 March</nobr></td>
+<td>English</td>
+<td>22</td>
+<td><nobr><a href="/file.php?id=1641287">10 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=576cc445ce9b208a3db166e600092e5a"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/576cc445ce9b208a3db166e600092e5a?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641291<br>Batman-Year One 003 (1987) digital" href="edition.php?id=34351"><i> #406 1987-apr</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641291<br>Batman-Year One 003 (1987) digital" href="edition.php?id=34351">Batman - Year One 3 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427643</span></nobr>
+<font size=1 color="gray"><br>Batman-Year One 003 (1987) digital <br><b>984x1403px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 April</nobr></td>
+<td>English</td>
+<td>22</td>
+<td><nobr><a href="/file.php?id=1641291">11 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=d34d32838afca7b65f4230a628d3c52f"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/d34d32838afca7b65f4230a628d3c52f?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641296<br>Batman-Year One 004 (1987) digital" href="edition.php?id=34352"><i> #407 1987-may</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-02-27/2021-06-18; ID: 1641296<br>Batman-Year One 004 (1987) digital" href="edition.php?id=34352">Batman - Year One 4 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427648</span></nobr>
+<font size=1 color="gray"><br>Batman-Year One 004 (1987) digital <br><b>986x1518px 120dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 May</nobr></td>
+<td>English</td>
+<td>25</td>
+<td><nobr><a href="/file.php?id=1641296">11 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=c4839186a79913a5e7b7e749c9b5448f"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/c4839186a79913a5e7b7e749c9b5448f?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=106769">Batman  1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-12-30/2021-06-18; ID: 1641282<br>Batman 404 (Year One Part 1)" href="edition.php?id=34349"><i> #404 1987-feb</i></a></b><br><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2016-12-30/2021-06-18; ID: 1641282<br>Batman 404 (Year One Part 1)" href="edition.php?id=34349">Batman - Year One 1 <i></i></a> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 427634</span></nobr>
+<font size=1 color="gray"><br>Batman 404 (Year One Part 1) <br><b>1192x1773px 72dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1987 February</nobr></td>
+<td>English</td>
+<td>49</td>
+<td><nobr><a href="/file.php?id=1641282">20 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=aa78c9df28cdf0cff520d200984f2cc0"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/aa78c9df28cdf0cff520d200984f2cc0?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=389192">Batman: Year One   </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-21/2023-08-22; ID: 65591<br>Batman.Year.One.2.(ITA).[EWScan]" href="edition.php?id=142583218"><i> #2</i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 1255044</span></nobr>
+<font size=1 color="gray"><br>Batman.Year.One.2.(ITA).[EWScan] <br><b>1280x1936px 117dpi</b></font>
+</td>
+<td></td>
+<td></td>
+<td><nobr></nobr></td>
+<td>Italian</td>
+<td>53</td>
+<td><nobr><a href="/file.php?id=65591">23 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=d06b491426459e215396d4e114206e16"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/d06b491426459e215396d4e114206e16?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=389192">Batman: Year One   </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-21/2023-08-22; ID: 74580<br>Batman.-.Year.One.-.1.di.2(ITA).[EWScan]" href="edition.php?id=142583217"><i> #1</i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 1255043</span></nobr>
+<font size=1 color="gray"><br>Batman.-.Year.One.-.1.di.2(ITA).[EWScan] <br><b>1280x1927px 300dpi</b></font>
+</td>
+<td></td>
+<td></td>
+<td><nobr></nobr></td>
+<td>Italian</td>
+<td>53</td>
+<td><nobr><a href="/file.php?id=74580">22 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=03920364fbb903350bced71337b79a5f"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/03920364fbb903350bced71337b79a5f?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=344042">Batman: Year One: The Deluxe Edition   </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2018-12-23/2022-08-21; ID: 974411<br>Batman - Year One - The Deluxe Edition (2017) (digital) (Son of Ultron-Empire)" href="edition.php?id=142418423"><i></i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 1005683</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One - The Deluxe Edition (2017) (digital) (Son of Ultron-Empire) <br><b>2119x3263px 72dpi</b></font>
+</td>
+<td></td>
+<td></td>
+<td><nobr>2017</nobr></td>
+<td>English</td>
+<td>137</td>
+<td><nobr><a href="/file.php?id=974411">159 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=8eb6b348023a2a90829c9a7097959267"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/8eb6b348023a2a90829c9a7097959267?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=107041">Batman: Year One TPB 1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-07/2021-06-18; ID: 1299570<br>Batman - Year One (1987) (Digital -) (TheHand-Empire)" href="edition.php?id=36175"><i></i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 85921</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One (1987) (Digital -) (TheHand-Empire) <br><b>1988x3056px 72dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1988</nobr></td>
+<td>English</td>
+<td>128</td>
+<td><nobr><a href="/file.php?id=1299570">149 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=3c412a416a9ad5d527d71c8262ccabf8"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/3c412a416a9ad5d527d71c8262ccabf8?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=107041">Batman: Year One TPB 1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1299571<br>Batman - Year One (1988)" href="edition.php?id=36175"><i></i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 85922</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One (1988) <br><b>1024x1575px 150dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1988</nobr></td>
+<td>English</td>
+<td>100</td>
+<td><nobr><a href="/file.php?id=1299571">41 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=43d24b81c04f35aceda936f9ae092130"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/43d24b81c04f35aceda936f9ae092130?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr><tr>
+
+<td><b><a href="series.php?id=107041">Batman: Year One TPB 1 </a><a data-toggle="tooltip" data-placement="right" data-html="true" title="Add/Edit : 2015-07-08/2021-06-18; ID: 1299572<br>Batman - Year One (1988) (2)" href="edition.php?id=36175"><i></i></a></b> 
+<nobr><span class="badge badge-primary"><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="Comics issue">c</a></span> 
+<span class="badge badge-secondary"">c 85923</span></nobr>
+<font size=1 color="gray"><br>Batman - Year One (1988) (2) <br><b>1180x1909px 145dpi</b></font>
+</td>
+<td></td>
+<td><a href="publisher.php?id=7556">DC Comics</a></td>
+<td><nobr>1988</nobr></td>
+<td>English</td>
+<td>102</td>
+<td><nobr><a href="/file.php?id=1299572">47 MB</a></nobr></td>
+<td>cbr</td>
+<td><a data-toggle="tooltip" data-placement="bottom" data-html="true" title="libgen" href="/get.php?md5=588d6e29f61bc00f01de8da8bda949f7"><span class="badge badge-primary">Libgen</span></a> <a data-toggle="tooltip" data-placement="bottom" data-html="true" title="anna's archive" href="https://en.annas-archive.gl/md5/588d6e29f61bc00f01de8da8bda949f7?r=Ax2w6jC"><span class="badge badge-primary">Anna's arch</span></a> </td>
+</tr></tbody></table><table>
+  <tr>
+    <td>
+
+
+</td>
+    <td>
+
+
+</td>
+  </tr> 
+</table><div style="text-align: center;" class="paginator" id="paginator_example_bottom"></div><div class="modal fade text-dark" id="googlemodemodal" tabindex="-1" aria-labelledby="googlemodemodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="googlemodemodalLabel">Google mode</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+By default, the search searches for a set of marked fields containing all the words specified in the query in no particular order<br>
+Advanced search mode (Google mode), allows you to set more precise search terms:<br>
+- Quotes: "" - search exactly for the phrase as it is written in the database<br>
+- Mask: * (min 3 chars)- search by part of a word<br>
+- Excluding words: - (minus) - does not display records containing this word, also, these conditions can be combined.<br>
+Example:<br>
+"Physics and Chemistry" Basi * -technology<br>
+means the title of the book contains the exact phrase "Physics and Chemistry", contains the word starting with Basi and does not contain the word technology.<br>
+You can also search for a specific field or view mode that is not displayed for selection in the interface, syntax: field_name:value<br>
+List of add. fields:<br>
+For the Files tab:<br>
+<i>md5</i><br>
+<i>tth</i><br>
+<i>sha1</i><br>
+<i>sha256</i><br>
+<i>crc32</i><br>
+<i>edonkey</i><br>
+<i>doi</i><br>
+
+View modes:<br>
+<i>mode:last</i> - last added entries (for a given object - series, authors, editions, etc.)<br>
+<br>
+<i>fmode:last</i> - last added files (for the given repository)<br>
+<br>
+Add. fields for object "editions" and "files":<br>
+<i>issuevolume</i> - periodical volume<br>
+<i>issuesid</i> - serial ID of the periodical<br>
+<i>issuenumber</i> - the number (within the volume) of the periodical<br>
+<i>issuetnumber</i> is the gross number of the periodical<br>
+<i>issueynumber</i> - intra-annual issue of the periodical<br>
+<i>year</i> - year<br>
+<i>publisherid</i> - Publisher ID<br>
+<i>authorid</i> - Author's ID<br>
+<i>lang</i> - three-letter language code (ISO 639)<br>
+<i>fsize</i> - filesize (MBytes), for example: fsize&gt;10, fsize&lt;20, fsize=15<br>
+<i>ext</i> - File extenstion <br>
+<i>booktopicid</i> - ID of the classifier for books<br>
+<i>tags</i> - Теги (издание, работы, серия)<br>
+<br>
+Add. fields for object "series"<br>
+<i>comtopicid</i> - ID of the classifier for comics<br>
+<i>smtopicid</i> - ID of the classifier for scientific journals<br>
+<i>magtopicid</i> - ID of the classifier for magazines<br>
+<i>issn</i> - ISSN
+
+      </div>
+    </div>
+  </div>
+</div><nav class="navbar sticky-bottom navbar-expand-sm navbar-dark bg-secondary">
+  <div class="collapse navbar-collapse" id="navbarCollapse">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item">
+	    <a class="nav-link" href="#" data-toggle="modal" data-target="#dmcamodal">DMCA</a>
+      </li>
+      <li class="nav-item">
+	    <a class="nav-link" href="#" data-toggle="modal" data-target="#aboutmodal">ABOUT</a>
+      </li>
+      <li class="nav-item">
+	    <a class="nav-link" href="#" data-toggle="modal" data-target="#donatemodal" >DONATE</a>
+      </li>
+	
+    </ul>
+	<span class="navbar-text">Users online 9350</span>
+  </div>
+</nav>
+
+<!-- Modal Donate -->
+<div class="modal fade text-dark" id="donatemodal" tabindex="-1" aria-labelledby="donatemodalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="donatemodalLabel">Donate</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <a href="bitcoin://bc1qlv9lwa5vncm2jjrxyhddfcvu0z3u5vn0s9672r">Bitcoin</a>
+	<br>
+        <a href="monero:48WhyKv4D9x53SyDFNYuMsHsDzuHXEcht4mWoFtXtE3k4KZ3A7goi3CQWBQQZ3A8PSK7CpwnAFKLnfGiZTAbEpcaCQCghvN">Monero</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal About -->
+<div class="modal fade text-dark" id="aboutmodal" tabindex="-1" aria-labelledby="aboutmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="aboutmodalLabel">About</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+
+
+<div id="about">
+The Library Genesis aggregator is a community aiming at collecting and cataloging items descriptions for the most part of scientific, 
+scientific and technical directions, as well as file metadata. In addition to the descriptions, 
+the aggregator contains only links to third-party resources hosted by users. 
+All information posted on the website is collected from publicly available public Internet resources and is intended solely for informational purposes.  
+</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal DMCA -->
+<div class="modal fade text-dark" id="dmcamodal" tabindex="-1" aria-labelledby="dmcamodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="dmcamodalLabel">About</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+
+<div id="dmca">
+Library Genesis - aggregator items is a website that collects and organizes online items from users. 
+Item aggregation is done for fact-finding purposes, and website Library Genesis respects the rights of copyright holders and respect dcma.
+
+     Removing Content From Library Genesis / DMCA Policy
+     Library Genesis respects the intellectual property of others.
+</div>
+
+    <div class="dmca">
+     If you believe that your copyrighted work has been copied in a way that constitutes copyright infringement and is accessible on this site, you may notify our copyright agent, as set forth in the Digital Millennium Copyright Act of 1998 (DMCA). For your complaint to be valid under the DMCA, you must provide the following information when providing notice of the claimed copyright infringement:
+</div>
+    <div class="dmca">
+     * A physical or electronic signature of a person authorized to act on behalf of the copyright owner Identification of the copyrighted work claimed to have been infringed <br />
+     * Identification of the material that is claimed to be infringing or to be the subject of the infringing activity and that is to be removed <br />
+     * Information reasonably sufficient to permit the service provider to contact the complaining party, such as an address, telephone number, and, if available, an electronic mail address <br />
+     * A statement that the complaining party "in good faith believes that use of the material in the manner complained of is not authorized by the copyright owner, its agent, or law" <br />
+     * A statement that the "information in the notification is accurate", and "under penalty of perjury, the complaining party is authorized to act on behalf of the owner of an exclusive right that is allegedly infringed" <br />
+     The above information must be submitted as a written, faxed or emailed notification to the following Designated Agent: ianzlib@protonmail.com. Appeals will be reviewed within 72 hours.</div>
+
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+	
+	
+	
+	
+	
+
+</body>
+</html>

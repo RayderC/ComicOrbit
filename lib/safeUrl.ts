@@ -123,19 +123,23 @@ function isPrivateIPv6(addr: string): boolean {
 
 const MAX_REDIRECTS = 5;
 
+/** fetch, or a stand-in with the same shape (the download proxy's). */
+export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
+
 /**
  * Fetches an untrusted URL. Every redirect hop is re-checked, because a public URL can redirect to
  * an internal address, and the body is read with a hard size cap, because Content-Length can lie.
  */
 export async function safeFetch(
   raw: string,
-  opts: { maxBytes: number; timeoutMs: number; headers?: Record<string, string> },
+  opts: { maxBytes: number; timeoutMs: number; headers?: Record<string, string>; fetchImpl?: FetchLike },
 ): Promise<{ buffer: Buffer; contentType: string }> {
   const signal = AbortSignal.timeout(opts.timeoutMs);
+  const doFetch = opts.fetchImpl ?? fetch;
   let url = raw;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (!(await isSafeExternalUrlResolved(url))) throw new Error("disallowed url");
-    const res = await fetch(url, { headers: opts.headers, signal, redirect: "manual" });
+    const res = await doFetch(url, { headers: opts.headers, signal, redirect: "manual" });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get("location");
       await res.body?.cancel();
@@ -172,4 +176,144 @@ export async function safeFetch(
     };
   }
   throw new Error("too many redirects");
+}
+
+/**
+ * Streams an untrusted URL to a file, with the same checks as safeFetch: every redirect hop is
+ * re-checked and the size is capped while reading. If the connection drops part way and the server
+ * takes Range requests, it carries on from where it stopped (up to `resumeTries` times) instead of
+ * starting over, which matters on slow file servers. The file is removed again if it fails.
+ */
+export async function safeDownloadToFile(
+  raw: string,
+  dest: string,
+  opts: {
+    maxBytes: number;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+    /** No byte for this long counts as a stall. */
+    idleMs?: number;
+    onProgress?: (received: number, total: number) => void;
+    fetchImpl?: FetchLike;
+    resumeTries?: number;
+  },
+): Promise<{ url: string; bytes: number; contentType: string; fileName: string }> {
+  const fs = await import("fs");
+  const doFetch = opts.fetchImpl ?? fetch;
+  let got = 0;
+  let total = 0;
+  let finalUrl = "";
+  let contentType = "";
+  let fileName = "";
+  let tries = 0;
+  let drops = 0;
+  let lastGot = 0;
+  const maxTries = opts.resumeTries ?? 6;
+
+  // One request: from the start (following redirects), or a resume of finalUrl from `got`.
+  const attempt = async (): Promise<void> => {
+    const idle = new AbortController();
+    const signal = opts.signal ? AbortSignal.any([opts.signal, idle.signal]) : idle.signal;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poke = () => { clearTimeout(timer); timer = setTimeout(() => idle.abort(new Error("download stalled")), opts.idleMs ?? 60_000); };
+    try {
+      let url = finalUrl || raw;
+      const resuming = got > 0 && !!finalUrl;
+      let res: Response | null = null;
+      for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+        if (!(await isSafeExternalUrlResolved(url))) throw new Error("disallowed url");
+        poke();
+        const headers = { ...opts.headers, ...(resuming ? { Range: `bytes=${got}-` } : {}) };
+        const r = await doFetch(url, { headers, signal, redirect: "manual" });
+        if (r.status >= 300 && r.status < 400) {
+          const next = r.headers.get("location");
+          await r.body?.cancel();
+          if (!next) throw new Error("redirect without a location");
+          url = new URL(next, url).toString();
+          continue;
+        }
+        res = r;
+        break;
+      }
+      if (!res) throw new Error("too many redirects");
+      if (!res.ok) {
+        await res.body?.cancel();
+        throw Object.assign(new Error(`upstream returned ${res.status}`), { fatal: !resuming });
+      }
+      let append = false;
+      if (resuming && res.status === 206) {
+        const start = Number(res.headers.get("content-range")?.match(/bytes (\d+)-/)?.[1] ?? -1);
+        if (start !== got) { await res.body?.cancel(); throw Object.assign(new Error("the server resumed from the wrong place"), { fatal: true }); }
+        append = true;
+      } else {
+        // A fresh start (or a server that ignores Range): from zero.
+        got = 0;
+        finalUrl = url;
+        contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+        const encoded = !!res.headers.get("content-encoding") && res.headers.get("content-encoding") !== "identity";
+        total = encoded ? 0 : Number(res.headers.get("content-length") ?? 0);
+        const cd = res.headers.get("content-disposition") ?? "";
+        const fromHeader = safeDecode(cd.match(/filename\*=(?:UTF-8'')?([^;]+)/i)?.[1] ?? "").trim()
+          || cd.match(/filename="?([^";]+)"?/i)?.[1]?.trim() || "";
+        const fromUrl = safeDecode(new URL(url).pathname.split("/").pop() ?? "");
+        fileName = (fromHeader || fromUrl).replace(/[\\/\x00-\x1f]/g, "_").slice(0, 255);
+      }
+      if (total > opts.maxBytes) {
+        await res.body?.cancel();
+        throw Object.assign(new Error("file too large"), { fatal: true });
+      }
+      const out = fs.createWriteStream(dest, { flags: append ? "a" : "w" });
+      try {
+        if (res.body) {
+          const reader = res.body.getReader();
+          for (;;) {
+            poke();
+            const { done, value } = await reader.read();
+            if (done) break;
+            got += value.length;
+            if (got > opts.maxBytes) {
+              await reader.cancel();
+              throw Object.assign(new Error("file too large"), { fatal: true });
+            }
+            if (!out.write(value)) await new Promise<void>((r) => out.once("drain", () => r()));
+            opts.onProgress?.(got, total);
+          }
+        }
+      } finally {
+        await new Promise<void>((r) => out.end(() => r()));
+      }
+      if (total && got < total) throw new Error(`download cut short (${got} of ${total} bytes)`);
+      if (total && got > total) throw Object.assign(new Error("got more than the file size"), { fatal: true });
+    } catch (e) {
+      if (idle.signal.aborted && !opts.signal?.aborted) throw new Error("download stalled");
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  try {
+    for (;;) {
+      try {
+        await attempt();
+        return { url: finalUrl, bytes: got, contentType, fileName };
+      } catch (e) {
+        const err = e as Error & { fatal?: boolean };
+        // Give up on: a cancel, anything final, or a drop before any byte arrived (nothing to resume).
+        // Tries only count when nothing new arrived since the last drop, so a slow, flaky server that
+        // keeps making progress gets to finish (within an overall cap).
+        if (got > lastGot) { lastGot = got; tries = 0; }
+        if (opts.signal?.aborted || err.fatal || err.message === "disallowed url" || got === 0 || !finalUrl || ++tries > maxTries || ++drops > 200) throw e;
+        console.warn(`[download] ${err.message}; resuming from ${got} bytes${tries > 1 ? ` (try ${tries})` : ""}`);
+        await new Promise((r) => setTimeout(r, Math.min(15_000, 1000 * 2 ** tries)));
+      }
+    }
+  } catch (e) {
+    fs.rmSync(dest, { force: true });
+    throw e;
+  }
+}
+
+function safeDecode(s: string): string {
+  try { return decodeURIComponent(s); } catch { return s; }
 }

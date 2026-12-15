@@ -51,6 +51,11 @@ ENV CONFIG_DIRECTORY=/config
 # in docker-compose.yml if you put this behind a TLS-terminating proxy.
 ENV SESSION_COOKIE_SECURE=false
 
+# poppler's pdftoppm turns uploaded PDFs into page images.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public

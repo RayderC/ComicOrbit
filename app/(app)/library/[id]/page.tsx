@@ -79,6 +79,11 @@ export default async function SeriesDetail({
               firstChapterId={chapters[0]?.id ?? null}
               sourceUrl={series.source_url}
             />
+            {isAdmin && (
+              <div style={{ marginTop: 10 }}>
+                <Link href={`/upload?series=${series.id}`} className="btn btn-ghost btn-sm">Upload chapters</Link>
+              </div>
+            )}
           </div>
         </div>
 
