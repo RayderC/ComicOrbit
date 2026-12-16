@@ -22,7 +22,7 @@ export function getSource(id: string): Source {
 // A source that throws or times out adds its error to `errors` instead, so the page can say why it's empty.
 export async function multiSearch(sourceIds: string[], query: string, errors: string[] = []): Promise<SearchResult[]> {
   const all = await Promise.allSettled(
-    sourceIds.map((id) => withTimeout(SOURCES[id]?.search(query) ?? Promise.resolve([]), 45000))
+    sourceIds.map((id) => withTimeout(SOURCES[id]?.search(query) ?? Promise.resolve([]), 60000))
   );
   const results: SearchResult[] = [];
   all.forEach((r, i) => {

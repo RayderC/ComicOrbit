@@ -11,7 +11,7 @@ import { getText, sourceFetch, BROWSER_UA } from "../../sourceFetch";
 import { safeDownloadToFile, isSafeExternalUrlResolved } from "../../safeUrl";
 import { guessChapterNumber } from "../../chapterNumber";
 import { workRoot } from "../../importMedia";
-import { parseAnnasSearch, parseLibgenSearch, parseLibgenAds, isBotWall } from "./parsers";
+import { parseAnnasSearch, parseLibgenSearch, type LgHit, parseLibgenAds, isBotWall } from "./parsers";
 import type { ChapterPayload, ChapterRef, ProgressFn, SearchResult, SeriesMetadata, Source } from "./types";
 
 const MAX_FILE = 8 * 1024 * 1024 * 1024;
@@ -94,7 +94,8 @@ async function searchAnnas(q: string, cfg: ReturnType<typeof annasConfig>): Prom
   const url = `https://${cfg.domain}/search?q=${encodeURIComponent(q)}&content=book_comic`;
   let html = "";
   try {
-    const r = await getText(url, { timeoutMs: 20_000 });
+    // Without FlareSolverr this is nearly always the bot wall, so don't wait long for it.
+    const r = await getText(url, { timeoutMs: cfg.flaresolverr ? 20_000 : 8_000 });
     html = r.status < 400 ? r.text : "";
   } catch { /* falls through */ }
   if ((!html || isBotWall(html)) && cfg.flaresolverr) html = await viaFlareSolverr(cfg.flaresolverr, url);
@@ -116,31 +117,35 @@ async function searchAnnas(q: string, cfg: ReturnType<typeof annasConfig>): Prom
 }
 
 async function searchLibgen(q: string, cfg: ReturnType<typeof annasConfig>): Promise<SearchResult[]> {
-  let lastErr: Error | null = null;
-  for (const m of cfg.mirrors) {
+  // Ask every mirror at once and take the first good answer: one is often slow or down, and asking
+  // them one after another can use up the whole search time on a single dead mirror.
+  const ask = async (m: string): Promise<LgHit[]> => {
     const url = `https://${m}/index.php?req=${encodeURIComponent(q)}&columns%5B%5D=t&columns%5B%5D=a&columns%5B%5D=s&objects%5B%5D=f&objects%5B%5D=e&objects%5B%5D=s&topics%5B%5D=c&res=50&filesuns=all`;
-    try {
-      const r = await getText(url, { timeoutMs: 25_000 });
-      if (r.status >= 400 || isBotWall(r.text)) throw new Error(`${m} returned ${r.status}`);
-      const hits = parseLibgenSearch(r.text).filter((h) => COMIC_EXT.has(h.ext));
-      const alts = alternatesOf(hits);
-      return hits
-        .map((h) => ({
-          source: "annas",
-          type: "comic" as const,
-          title: lgDisplayTitle(h),
-          url: annasUrl(cfg.domain, h.md5, lgDisplayTitle(h), h.ext, alts.get(h.md5)),
-          description: h.fileName,
-          status: "unknown" as const,
-          tags: [h.publisher, h.year].filter((x): x is string => !!x),
-          chapters_hint: [h.ext.toUpperCase(), h.size, h.pages ? `${h.pages} pages` : ""].filter(Boolean).join(" · "),
-          via: "via Libgen",
-        }));
-    } catch (e) {
-      lastErr = e as Error;
-    }
+    const r = await getText(url, { timeoutMs: 35_000 });
+    if (r.status >= 400 || isBotWall(r.text)) throw new Error(`${m} returned ${r.status}`);
+    if (!/<table/i.test(r.text)) throw new Error(`${m} sent an unexpected page`);
+    return parseLibgenSearch(r.text);
+  };
+  let all: LgHit[];
+  try {
+    all = await Promise.any(cfg.mirrors.map(ask));
+  } catch (e) {
+    const errs = (e as AggregateError).errors?.map((x: Error) => x.message) ?? [];
+    throw new Error(`No Libgen mirror answered${errs.length ? ` (${errs.slice(0, 3).join("; ")})` : ""}`);
   }
-  throw new Error(`No Libgen mirror answered${lastErr ? ` (${lastErr.message})` : ""}`);
+  const hits = all.filter((h) => COMIC_EXT.has(h.ext));
+  const alts = alternatesOf(hits);
+  return hits.map((h) => ({
+    source: "annas",
+    type: "comic" as const,
+    title: lgDisplayTitle(h),
+    url: annasUrl(cfg.domain, h.md5, lgDisplayTitle(h), h.ext, alts.get(h.md5)),
+    description: h.fileName,
+    status: "unknown" as const,
+    tags: [h.publisher, h.year].filter((x): x is string => !!x),
+    chapters_hint: [h.ext.toUpperCase(), h.size, h.pages ? `${h.pages} pages` : ""].filter(Boolean).join(" · "),
+    via: "via Libgen",
+  }));
 }
 
 /** md5 of a file on disk. */
