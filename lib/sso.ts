@@ -4,7 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import db, { getSiteConfig, setSiteConfigKey } from "./db";
 import { getApiSession } from "./auth";
 import { recordSignIn } from "./signIns";
-import { amethystOrigin, isGoodSecret, originFrom, verifyPass } from "./ssoCore";
+import { accountForPass, amethystOrigin, isGoodSecret, noPassword, originFrom, verifyPass, type SsoAccount, type SsoAccounts, type SsoPass } from "./ssoCore";
 
 export const SSO_APP = "comicorbit";
 const COOKIE = "comicorbit_sso_state";
@@ -37,6 +37,33 @@ export function startSso(req: NextApiRequest, res: NextApiResponse) {
   res.redirect(302, to.toString());
 }
 
+type Row = { id: number; username: string; is_admin: number; amethyst_id: string | null; role_at: number };
+const COLS = "id, username, is_admin, amethyst_id, role_at";
+const asAccount = (r: Row | undefined): SsoAccount | undefined =>
+  r && { id: r.id, username: r.username, role: r.is_admin ? "admin" : "user", ext: r.amethyst_id, roleAt: r.role_at };
+
+/** ComicOrbit's accounts, for the Amethyst sign-in (see accountForPass). */
+const accounts: SsoAccounts = {
+  app: "ComicOrbit",
+  roles: ["user", "admin"],
+  byExt: ext => asAccount(db.prepare(`SELECT ${COLS} FROM users WHERE amethyst_id = ?`).get(ext) as Row | undefined),
+  byName: name => asAccount(db.prepare(`SELECT ${COLS} FROM users WHERE LOWER(username) = ?`).get(name.toLowerCase()) as Row | undefined),
+  create(name, role, roleAt) {
+    const username = name.trim().toLowerCase();
+    if (username.length < 2 || username.length > 50 || /\s/.test(username)) throw new Error(`"${username}" won't work as a ComicOrbit username.`);
+    try {
+      const info = db.prepare("INSERT INTO users (username, password, is_admin, role_at) VALUES (?, ?, ?, ?)").run(username, noPassword(), role === "admin" ? 1 : 0, roleAt);
+      return asAccount(db.prepare(`SELECT ${COLS} FROM users WHERE id = ?`).get(info.lastInsertRowid) as Row)!;
+    } catch { throw new Error(`There's already a ComicOrbit account named "${username}".`); }
+  },
+  link: (id, ext) => db.transaction(() => {
+    if (ext) db.prepare("UPDATE users SET amethyst_id = NULL WHERE amethyst_id = ? AND id != ?").run(ext, id);
+    db.prepare("UPDATE users SET amethyst_id = ? WHERE id = ?").run(ext, id);
+  })(),
+  setRole: (id, role, roleAt) => { db.prepare("UPDATE users SET is_admin = ?, role_at = ? WHERE id = ?").run(role === "admin" ? 1 : 0, roleAt, id); },
+  otherAdmin: id => !!db.prepare("SELECT 1 FROM users WHERE is_admin = 1 AND id != ?").get(id),
+};
+
 export async function finishSso(req: NextApiRequest, res: NextApiResponse) {
   const origin = originOf(req);
   const fail = (msg: string) => {
@@ -48,12 +75,15 @@ export async function finishSso(req: NextApiRequest, res: NextApiResponse) {
   const saved = req.cookies[COOKIE] ?? "";
   const state = typeof req.query.state === "string" ? req.query.state : "";
   if (!saved || saved !== state) return fail("That sign-in didn't start here. Try again.");
-  let sub: string;
-  try { sub = verifyPass(cfg.secret, req.query.token, { aud: origin, nonce: saved, app: SSO_APP }).sub; }
+  let pass: SsoPass;
+  try { pass = verifyPass(cfg.secret, req.query.token, { aud: origin, nonce: saved, app: SSO_APP }); }
   catch (e) { return fail((e as Error).message); }
-  const user = db.prepare("SELECT id, username, is_admin, token_version FROM users WHERE LOWER(username) = ?").get(sub.toLowerCase()) as
+  let id: number;
+  try { id = accountForPass(pass, accounts).id; }
+  catch (e) { return fail((e as Error).message); }
+  const user = db.prepare("SELECT id, username, is_admin, token_version FROM users WHERE id = ?").get(id) as
     { id: number; username: string; is_admin: number; token_version: number } | undefined;
-  if (!user) return fail(`There's no ComicOrbit account named "${sub}". Ask an admin to make one with that name.`);
+  if (!user) return fail("That account went away. Try again.");
   const session = await getApiSession(req, res);
   session.user = { id: user.id, username: user.username, isAdmin: user.is_admin === 1, v: user.token_version };
   await session.save();

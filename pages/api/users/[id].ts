@@ -90,7 +90,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const vals: unknown[] = [];
       if (cleanUsername !== undefined) { sets.push("username = ?"); vals.push(cleanUsername); }
       if (hashedPassword !== undefined) { sets.push("password = ?", "token_version = token_version + 1"); vals.push(hashedPassword); }
-      if (typeof isAdmin === "boolean") { sets.push("is_admin = ?"); vals.push(isAdmin ? 1 : 0); }
+      if (typeof isAdmin === "boolean") {
+        sets.push("is_admin = ?"); vals.push(isAdmin ? 1 : 0);
+        // Remembered so a role set in Amethyst earlier doesn't undo this at their next Amethyst sign-in.
+        if ((isAdmin ? 1 : 0) !== target.is_admin) { sets.push("role_at = ?"); vals.push(Date.now()); }
+      }
       if (cleanEmail !== undefined) { sets.push("email = ?"); vals.push(cleanEmail); }
       if (disconnectAnilist === true) { sets.push("anilist_token = ''"); }
 

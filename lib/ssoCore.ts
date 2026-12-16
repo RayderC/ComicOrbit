@@ -6,7 +6,18 @@
 // slip someone else a pass.
 import crypto from "crypto";
 
-export type SsoPass = { v: 1; sub: string; app: string; aud: string; nonce: string; iat: number; exp: number };
+export type SsoPass = {
+  v: 1; sub: string; app: string; aud: string; nonce: string; iat: number; exp: number;
+  /** Who this is in Amethyst ("<Amethyst's id>:<user id>"), so the account stays matched if either side is renamed. */
+  ext?: string;
+  /** Amethyst lets this app make the account if there isn't one. */
+  create?: boolean;
+  /** An admin picked `sub` as this person's username here: the link moves to that account if it's free. */
+  exact?: boolean;
+  /** The role Amethyst wants here, and when it was set there (ms). The newer of this and a change made in the app wins. */
+  role?: string;
+  roleAt?: number;
+};
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
 const mac = (secret: string, data: string) => crypto.createHmac("sha256", secret).update(data).digest();
@@ -44,6 +55,12 @@ export function verifyPass(secret: string, token: unknown, want: { aud: string; 
   if (p.app !== want.app) throw new Error("That sign-in pass was for a different app.");
   if (p.aud !== want.aud) throw new Error("That sign-in pass was for a different address.");
   if (!want.nonce || p.nonce !== want.nonce) throw new Error("That sign-in didn't start here. Try again.");
+  // The newer, optional parts: anything odd is dropped rather than trusted.
+  if (typeof p.ext !== "string" || !/^[\w-]{1,64}:\d{1,12}$/.test(p.ext)) delete p.ext;
+  if (p.create !== true) delete p.create;
+  if (p.exact !== true) delete p.exact;
+  if (typeof p.role !== "string" || !/^[a-z]{1,20}$/.test(p.role)) delete p.role;
+  if (typeof p.roleAt !== "number" || !Number.isFinite(p.roleAt) || p.roleAt < 0) p.roleAt = 0;
   return p;
 }
 
@@ -71,3 +88,69 @@ export function amethystOrigin(input: unknown): string | null {
     return u.origin;
   } catch { return null; }
 }
+
+/** An account in the app, as the Amethyst sign-in sees it. `roleAt` is when its role last changed (ms, 0 = never). */
+export type SsoAccount = { id: number; username: string; role: string; ext: string | null; roleAt: number };
+
+/** How an app looks up, makes and changes its accounts for an Amethyst sign-in. */
+export interface SsoAccounts {
+  app: string;
+  /** The roles this app has, e.g. ["user", "admin"]. */
+  roles: readonly string[];
+  byExt(ext: string): SsoAccount | undefined;
+  byName(name: string): SsoAccount | undefined;
+  /** Makes an account nobody can sign in to with a password (an admin can set one later). Throws a readable message if the name won't do. */
+  create(name: string, role: string, roleAt: number): SsoAccount;
+  /** Links an account to an Amethyst user, or unlinks it (null). */
+  link(id: number, ext: string | null): void;
+  setRole(id: number, role: string, roleAt: number): void;
+  /** Whether an admin other than `id` exists, so demoting `id` still leaves one. */
+  otherAdmin(id: number): boolean;
+}
+
+/**
+ * The account a checked pass signs in to:
+ * 1. the one already linked to this Amethyst user (moved to the account an admin named in Amethyst, if that one is free);
+ * 2. else the one with the same name, which gets linked (unless it's linked to someone else);
+ * 3. else a new one, if Amethyst allows it.
+ * Then Amethyst's role is applied if it was set after the last change made in the app itself.
+ * Throws a readable message when there's no account to use.
+ */
+export function accountForPass(p: SsoPass, a: SsoAccounts): SsoAccount {
+  let acct = p.ext ? a.byExt(p.ext) : undefined;
+  if (acct && p.ext && p.exact && acct.username.toLowerCase() !== p.sub.toLowerCase()) {
+    const named = a.byName(p.sub);
+    if (named && !named.ext) {
+      a.link(acct.id, null);
+      a.link(named.id, p.ext);
+      acct = { ...named, ext: p.ext };
+    }
+  }
+  if (!acct) {
+    acct = a.byName(p.sub);
+    if (acct && acct.ext && p.ext && acct.ext !== p.ext) {
+      throw new Error(`The ${a.app} account "${acct.username}" belongs to a different Amethyst user. An admin can set which ${a.app} account to use in Amethyst under Users → Apps.`);
+    }
+    if (!acct) {
+      if (!p.create) throw new Error(`There's no ${a.app} account named "${p.sub}". An admin can make one, or let Amethyst make it (Amethyst → Users → Apps).`);
+      const role = p.role && a.roles.includes(p.role) ? p.role : "user";
+      acct = a.create(p.sub, role, p.role === role ? p.roleAt ?? 0 : 0);
+    }
+    if (p.ext && acct.ext !== p.ext) {
+      a.link(acct.id, p.ext);
+      acct = { ...acct, ext: p.ext };
+    }
+  }
+  const roleAt = p.roleAt ?? 0;
+  if (p.role && a.roles.includes(p.role) && roleAt > acct.roleAt && p.role !== acct.role) {
+    // Never leave the app without an admin.
+    if (acct.role !== "admin" || a.otherAdmin(acct.id)) {
+      a.setRole(acct.id, p.role, roleAt);
+      acct = { ...acct, role: p.role, roleAt };
+    }
+  }
+  return acct;
+}
+
+/** A password hash nobody can sign in with: for accounts Amethyst makes. */
+export const noPassword = () => `!sso-${crypto.randomBytes(18).toString("base64url")}`;

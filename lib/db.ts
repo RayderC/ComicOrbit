@@ -129,6 +129,10 @@ function open(): Database.Database {
     `ALTER TABLE users ADD COLUMN anilist_token TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE series ADD COLUMN anilist_id INTEGER`,
     `ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0`,
+    // Sign in with Amethyst: which Amethyst user an account belongs to, and when its role last changed (ms).
+    `ALTER TABLE users ADD COLUMN amethyst_id TEXT`,
+    `ALTER TABLE users ADD COLUMN role_at INTEGER NOT NULL DEFAULT 0`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS users_amethyst_id ON users(amethyst_id) WHERE amethyst_id IS NOT NULL`,
     `CREATE TABLE IF NOT EXISTS push_subscriptions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
