@@ -6,6 +6,7 @@ import { getSource } from "../../../lib/downloader/sources";
 import { isSafeExternalUrl } from "../../../lib/safeUrl";
 import { checkCsrf } from "../../../lib/csrf";
 import path from "path";
+import { rootForType } from "../../../lib/libraryRoots";
 
 export const config = { api: { bodyParser: { sizeLimit: "64kb" } } };
 
@@ -124,8 +125,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     const slug = uniqueSlug(title);
-    const cfg = db.prepare("SELECT value FROM site_config WHERE key = ?");
-    const mangaDir = (cfg.get("MANGA_DIRECTORY") as { value: string } | undefined)?.value || "/Manga";
+    const mangaDir = rootForType(src.type);
     // A folder no other series uses, so two series with the same name never share files.
     let folder = path.join(mangaDir, sanitizeFsName(title));
     for (let i = 2; db.prepare("SELECT 1 FROM series WHERE series_folder = ?").get(folder); i++) {

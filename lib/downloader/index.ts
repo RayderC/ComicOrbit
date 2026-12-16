@@ -10,6 +10,7 @@ import { enqueueChapterNotification } from "../notificationOutbox";
 import { buildComicInfoXml } from "../comicinfo";
 import type { Source } from "./sources/types";
 import { importIntoSeries } from "../importMedia";
+import { rootForType } from "../libraryRoots";
 
 const POLL_MS = 5000;
 let running = false;
@@ -120,8 +121,7 @@ function getSeries(id: number): SeriesRow | null {
 }
 
 function ensureSeriesFolder(s: SeriesRow): string {
-  const cfg = getSiteConfig();
-  const base = cfg.MANGA_DIRECTORY || "/Manga";
+  const base = rootForType(s.type);
 
   // If a stored folder exists on disk, use it; otherwise (re)create at the correct base path.
   if (s.series_folder && fs.existsSync(s.series_folder)) return s.series_folder;

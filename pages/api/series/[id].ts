@@ -6,6 +6,7 @@ import fs from "fs";
 import path from "path";
 import type { SeriesRow } from "./index";
 import { cancelJobForSeries } from "../../../lib/downloader";
+import { libraryRoots } from "../../../lib/libraryRoots";
 
 export const config = { api: { bodyParser: { sizeLimit: "64kb" } } };
 
@@ -13,7 +14,7 @@ const VALID_STATUS = new Set(["unknown", "ongoing", "completed", "hiatus"]);
 
 function getAllowedSeriesDirs(): string[] {
   const cfg = getSiteConfig();
-  return [cfg.MANGA_DIRECTORY || "/Manga"].map((d) => path.resolve(d));
+  return libraryRoots(cfg).map((d) => path.resolve(d));
 }
 
 // The library root itself never counts: deleting one series mustn't be able to delete everything.

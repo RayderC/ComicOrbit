@@ -4,12 +4,13 @@ import { CBZ_MIME } from "@/lib/opds";
 import db, { getSiteConfig } from "@/lib/db";
 import fs from "fs";
 import path from "path";
+import { libraryRoots } from "@/lib/libraryRoots";
 
 export const runtime = "nodejs";
 
 function isInsideAllowedDirs(filePath: string): boolean {
   const cfg = getSiteConfig();
-  const allowed = [cfg.MANGA_DIRECTORY || "/Manga"].map((d) => path.resolve(d));
+  const allowed = libraryRoots(cfg).map((d) => path.resolve(d));
   const resolved = path.resolve(filePath);
   return allowed.some((dir) => resolved === dir || resolved.startsWith(dir + path.sep));
 }

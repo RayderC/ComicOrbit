@@ -3,6 +3,7 @@ import path from "path";
 import db, { getSiteConfig, setSiteConfigKey } from "./db";
 import { listCbzImages } from "./cbz";
 import { slugify, sanitizeFsName } from "./url";
+import { mangaRoot, comicsRoot } from "./libraryRoots";
 
 const FLAG = "migrated_v1";
 const CONFIG_DIR = process.env.CONFIG_DIRECTORY || "/config";
@@ -137,9 +138,8 @@ function uniqueSlug(title: string): string {
 
 function scanLibraryFromDisk() {
   const cfg = getSiteConfig();
-  const dirs: { dir: string; type: "manga" }[] = [
-    { dir: cfg.MANGA_DIRECTORY || "/Manga", type: "manga" },
-  ];
+  const dirs: { dir: string; type: "manga" | "comic" }[] = [{ dir: mangaRoot(cfg), type: "manga" }];
+  if (comicsRoot(cfg) !== mangaRoot(cfg)) dirs.push({ dir: comicsRoot(cfg), type: "comic" });
 
   for (const { dir, type } of dirs) {
     if (!fs.existsSync(dir)) continue;
@@ -154,13 +154,13 @@ function scanLibraryFromDisk() {
       const seriesDir = path.join(dir, name);
       let stat;
       try { stat = fs.statSync(seriesDir); } catch { continue; }
-      if (!stat.isDirectory()) continue;
+      if (!stat.isDirectory() || name.startsWith(".")) continue; // .comicorbit-work and friends
       importSeriesFolder(seriesDir, name, type);
     }
   }
 }
 
-function importSeriesFolder(folder: string, name: string, type: "manga") {
+function importSeriesFolder(folder: string, name: string, type: "manga" | "comic") {
   const safeName = sanitizeFsName(name);
   const slug = ensureUniqueSlug(safeName, folder);
 

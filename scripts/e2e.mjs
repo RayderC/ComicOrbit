@@ -1,5 +1,6 @@
 // End-to-end check of uploads and the download sources against a running ComicOrbit.
 //   node scripts/e2e.mjs <base url> <admin user> <admin password> [--library <dir to set as MANGA_DIRECTORY>]
+//     [--comics <dir to set as COMICS_DIRECTORY>: then comic series must land there]
 //        [--skip-sources] [--big] [--keep]
 // Makes its own series (named "E2E ..."), and deletes them with their files at the end unless --keep.
 // Uses only test files it generates, plus one small real download per source.
@@ -114,7 +115,7 @@ await check("sign in (or first-time setup)", async () => {
 });
 if (arg("--library")) {
   await check("set the library folder", async () => {
-    const r = await api("/api/site-config", json("PUT", { MANGA_DIRECTORY: arg("--library") }));
+    const r = await api("/api/site-config", json("PUT", { MANGA_DIRECTORY: arg("--library"), ...(arg("--comics") ? { COMICS_DIRECTORY: arg("--comics") } : {}) }));
     assert(r.status === 200, `${r.status}`);
   });
 }
@@ -242,6 +243,10 @@ if (!flag("--skip-sources")) {
     const done = await waitDownloads(add.body.id, 15);
     assert(done.status === "done", `${done.status}: ${done.error_message}`);
     const ch = await chapters(add.body.id);
+    if (arg("--comics")) {
+      const s = (await api(`/api/series/${add.body.id}`)).body;
+      assert(s.series_folder?.startsWith(arg("--comics")), `comic series folder is ${s.series_folder}, not under ${arg("--comics")}`);
+    }
     assert(ch.length === 6, `expected the 6-issue pack to become 6 chapters, got ${ch.map((c) => c.number).join(",")}`);
     await readable(ch[0].id, ch[0].page_count);
     return `${ch.length} chapters, ${ch.reduce((a, c) => a + c.page_count, 0)} pages`;

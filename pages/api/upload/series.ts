@@ -23,7 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const mode = ["ltr", "rtl", "webtoon"].includes(readingMode) ? readingMode : kind === "manga" ? "rtl" : "ltr";
   const desc = typeof description === "string" ? description.slice(0, 10_000) : "";
 
-  const folder = freeSeriesFolder(t);
+  const folder = freeSeriesFolder(t, kind);
   fs.mkdirSync(folder, { recursive: true });
   const base = slugify(t) || "series";
   let slug = base;

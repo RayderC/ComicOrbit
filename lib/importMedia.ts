@@ -11,9 +11,11 @@ import { streamCbzImage, sniffImageExt } from "./cbz";
 import { sanitizeFsName } from "./url";
 import { enqueueChapterNotification } from "./notificationOutbox";
 import { createStage } from "./uploadStage";
+import { mangaRoot, rootForType, libraryRoots } from "./libraryRoots";
 
+/** The manga folder; upload staging and scratch space live here. */
 export function libraryRoot(): string {
-  return getSiteConfig().MANGA_DIRECTORY || process.env.MANGA_DIRECTORY || "/Manga";
+  return mangaRoot();
 }
 
 /** Scratch space for unpacking, on the library's disk so finished files are moved, not copied. */
@@ -32,24 +34,24 @@ export function uploadStage() {
   return stageSingleton;
 }
 
-interface SeriesInfo { id: number; title: string; series_folder: string; cover_path: string; one_shot: number; }
+interface SeriesInfo { id: number; title: string; type: string; series_folder: string; cover_path: string; one_shot: number; }
 
 function getSeries(id: number): SeriesInfo | null {
-  return (db.prepare("SELECT id, title, series_folder, cover_path, one_shot FROM series WHERE id = ?").get(id) as SeriesInfo | undefined) ?? null;
+  return (db.prepare("SELECT id, title, type, series_folder, cover_path, one_shot FROM series WHERE id = ?").get(id) as SeriesInfo | undefined) ?? null;
 }
 
 /** The series' folder, made if it isn't there yet. */
-export function ensureSeriesFolder(s: { id: number; title: string; series_folder: string }): string {
+export function ensureSeriesFolder(s: { id: number; title: string; type?: string; series_folder: string }): string {
   if (s.series_folder && fs.existsSync(s.series_folder)) return s.series_folder;
-  const dir = s.series_folder || path.join(libraryRoot(), sanitizeFsName(s.title));
+  const dir = s.series_folder || path.join(rootForType(s.type), sanitizeFsName(s.title));
   fs.mkdirSync(dir, { recursive: true });
   if (dir !== s.series_folder) db.prepare("UPDATE series SET series_folder = ? WHERE id = ?").run(dir, s.id);
   return dir;
 }
 
 /** A folder for a new series that no other series is using, "Title", then "Title (2)"... */
-export function freeSeriesFolder(title: string): string {
-  const base = path.join(libraryRoot(), sanitizeFsName(title));
+export function freeSeriesFolder(title: string, type: string = "manga"): string {
+  const base = path.join(rootForType(type), sanitizeFsName(title));
   const taken = (d: string) => fs.existsSync(d) || !!db.prepare("SELECT 1 FROM series WHERE series_folder = ?").get(d);
   if (!taken(base)) return base;
   for (let i = 2; i < 1000; i++) {
@@ -133,7 +135,7 @@ export async function importIntoSeries(seriesId: number, inputs: InputFile[], op
         db.prepare("UPDATE chapters SET title = ?, file_path = ?, page_count = ?, downloaded_at = datetime('now') WHERE id = ?")
           .run(title, target, c.pages, old.id);
         chapterId = old.id;
-        if (path.resolve(old.file_path) !== path.resolve(target) && isInside(old.file_path, libraryRoot())) {
+        if (path.resolve(old.file_path) !== path.resolve(target) && libraryRoots().some((r) => isInside(old.file_path, r))) {
           fs.rmSync(old.file_path, { force: true });
         }
         if (target.endsWith(".new.cbz")) {

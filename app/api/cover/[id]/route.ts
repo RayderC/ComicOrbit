@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import db, { getSiteConfig } from "@/lib/db";
 import { safeFetch } from "@/lib/safeUrl";
+import { libraryRoots } from "@/lib/libraryRoots";
 
 export const runtime = "nodejs";
 
@@ -12,7 +13,7 @@ const SAFE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "imag
 function getAllowedLocalDirs(): string[] {
   const cfg = getSiteConfig();
   return [
-    cfg.MANGA_DIRECTORY || "/Manga",
+    ...libraryRoots(cfg),
     path.join(process.env.CONFIG_DIRECTORY || "/config", "covers"),
   ].map((d) => path.resolve(d));
 }

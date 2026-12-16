@@ -4,10 +4,11 @@ import fs from "fs";
 import path from "path";
 import { getApiSession } from "../../../lib/auth";
 import { checkCsrf } from "../../../lib/csrf";
+import { libraryRoots } from "../../../lib/libraryRoots";
 
 function getAllowedChapterDirs(): string[] {
   const cfg = getSiteConfig();
-  return [cfg.MANGA_DIRECTORY || "/Manga"].map((d) => path.resolve(d));
+  return libraryRoots(cfg).map((d) => path.resolve(d));
 }
 
 function isChapterPathSafe(filePath: string): boolean {
