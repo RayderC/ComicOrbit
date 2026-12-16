@@ -17,8 +17,7 @@ const NAV = [
 
 const ADMIN_NAV = [
   { href: "/series", label: "Series", icon: "list" },
-  { href: "/add", label: "Add series", icon: "plus" },
-  { href: "/upload", label: "Upload", icon: "upload" },
+  { href: "/add", label: "Add", icon: "plus", also: ["/upload"] },
   { href: "/downloads", label: "Downloads", icon: "download" },
   { href: "/admin", label: "Admin", icon: "admin" },
 ];
@@ -30,8 +29,41 @@ const TABS = [
   { href: "/stats", label: "Stats", icon: "chart" },
 ];
 
-function isActive(path: string, href: string) {
-  return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+function isActive(path: string, href: string, also: string[] = []) {
+  if (href === "/") return path === "/";
+  return [href, ...also].some(h => path === h || path.startsWith(h + "/"));
+}
+
+interface Job { id: number; series_id: number; status: string; progress_pct: number; current_chapter: string; title: string; error_message: string }
+
+/** Like AstroFit's "workout in progress" bar: while downloads run, a strip at the top of every page. */
+function DownloadBanner({ path }: { path: string }) {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  useEffect(() => {
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      const d = await fetch("/api/downloads").then(r => (r.ok ? r.json() : [])).catch(() => []);
+      if (stop) return;
+      const list: Job[] = Array.isArray(d) ? d : [];
+      setJobs(list.filter(j => j.status === "queued" || j.status === "downloading"));
+      timer = setTimeout(tick, list.some(j => j.status === "downloading" || j.status === "queued") ? 4000 : 30000);
+    };
+    tick();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [path]);
+  if (path.startsWith("/downloads") || jobs.length === 0) return null;
+  const now = jobs.find(j => j.status === "downloading") ?? jobs[0];
+  return (
+    <Link href="/downloads" className="active-banner">
+      <span className="active-dot" />
+      <span>
+        {now.status === "downloading" ? <>Downloading <b>{now.title}</b>{now.current_chapter ? ` · ${now.current_chapter}` : ""} · {now.progress_pct}%</> : <>Queued: <b>{now.title}</b></>}
+        {jobs.length > 1 && <span className="text-muted"> · {jobs.length - 1} more waiting</span>}
+      </span>
+      <Icon name="chevron" />
+    </Link>
+  );
 }
 
 /** The same shell as NitroLog and AstroFit: a sidebar on big screens, a tab bar and a More menu on phones. */
@@ -62,8 +94,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (reading) return <MeContext.Provider value={me}>{children}</MeContext.Provider>;
   if (!me) return <div className="loading" style={{ minHeight: "100vh" }}>Loading…</div>;
 
-  const navItem = (n: { href: string; label: string; icon: string }) => (
-    <Link key={n.href} href={n.href} className={`sidebar-item ${isActive(path, n.href) ? "active" : ""}`}>
+  const navItem = (n: { href: string; label: string; icon: string; also?: string[] }) => (
+    <Link key={n.href} href={n.href} className={`sidebar-item ${isActive(path, n.href, n.also) ? "active" : ""}`}>
       <Icon name={n.icon} />
       {n.label}
     </Link>
@@ -91,7 +123,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <main className="dashboard-main has-tabbar">{children}</main>
+        <main className="dashboard-main has-tabbar">
+          {me.isAdmin && <DownloadBanner path={path} />}
+          {children}
+        </main>
 
         <nav className="tabbar" aria-label="Main">
           {TABS.map(t => (

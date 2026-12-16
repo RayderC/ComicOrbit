@@ -80,7 +80,8 @@ export default async function SeriesDetail({
               sourceUrl={series.source_url}
             />
             {isAdmin && (
-              <div style={{ marginTop: 10 }}>
+              <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <Link href={`/series/${series.id}`} className="btn btn-secondary btn-sm">Edit series</Link>
                 <Link href={`/upload?series=${series.id}`} className="btn btn-ghost btn-sm">Upload chapters</Link>
               </div>
             )}

@@ -4,6 +4,7 @@ import { checkCsrf } from "../../../../lib/csrf";
 import db from "../../../../lib/db";
 import fs from "fs";
 import path from "path";
+import { saveCustomCover, coverFromPage } from "../../../../lib/seriesEdit";
 
 export const config = { api: { bodyParser: { sizeLimit: "10mb" } } };
 
@@ -47,7 +48,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   // ── POST: upload custom cover ──
   if (req.method === "POST") {
-    const { dataUrl } = req.body ?? {};
+    const { dataUrl, chapterId, page } = req.body ?? {};
+    // A page of one of the series' own chapters.
+    if (dataUrl === undefined && chapterId !== undefined) {
+      try {
+        await coverFromPage(id, Number(chapterId), Number(page) || 0);
+        res.json({ ok: true });
+      } catch (e) {
+        res.status(400).json({ message: (e as Error).message });
+      }
+      return;
+    }
     if (typeof dataUrl !== "string") { res.status(400).json({ message: "Missing dataUrl" }); return; }
 
     const match = dataUrl.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
@@ -70,29 +81,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return;
     }
 
-    const row = db.prepare("SELECT cover_path, original_cover_path FROM series WHERE id = ?").get(id) as
-      { cover_path: string; original_cover_path: string } | undefined;
-    if (!row) { res.status(404).json({ message: "Series not found" }); return; }
-
-    const dir = customCoversDir();
-    if (!fs.existsSync(dir)) {
-      try { fs.mkdirSync(dir, { recursive: true }); } catch {
-        res.status(500).json({ message: "Could not create covers directory" }); return;
-      }
+    try {
+      saveCustomCover(id, buf, ext);
+    } catch (e) {
+      const m = (e as Error).message;
+      res.status(m === "Series not found" ? 404 : 500).json({ message: m === "Series not found" ? m : "Failed to save the cover" });
+      return;
     }
-
-    deleteCustomCoverFiles(id);
-
-    const coverPath = path.join(dir, `${id}${ext}`);
-    try { fs.writeFileSync(coverPath, buf); } catch {
-      res.status(500).json({ message: "Failed to save file" }); return;
-    }
-
-    const originalToSave = row.original_cover_path || row.cover_path;
-    db.prepare(
-      "UPDATE series SET cover_path = ?, original_cover_path = ?, updated_at = datetime('now') WHERE id = ?"
-    ).run(coverPath, originalToSave, id);
-
     res.json({ ok: true });
     return;
   }

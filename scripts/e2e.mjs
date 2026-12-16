@@ -216,6 +216,44 @@ if (flag("--big")) {
   });
 }
 
+await check("edit a series: details, tags, chapter number/title, cover from a page, type move and back", async () => {
+  const put = (body) => api(`/api/series/${sid}`, json("PUT", body));
+  let r = await put({ title: "E2E Edited Saga", status: "ongoing", description: "Edited.", tags: ["Space", "Drama"], readingMode: "ltr" });
+  assert(r.status === 200, `${r.status} ${r.body.message}`);
+  let s = (await api(`/api/series/${sid}`)).body;
+  assert(s.title === "E2E Edited Saga" && s.status === "ongoing" && s.tags.length === 2 && s.reading_mode === "ltr", JSON.stringify(s));
+
+  const chs = await chapters(sid);
+  const c = chs[0], free = Math.max(...chs.map((x) => x.number)) + 100;
+  r = await api(`/api/chapters/${c.id}`, json("PATCH", { number: free, title: "Renamed" }));
+  assert(r.status === 200, `patch ${r.status} ${r.body.message}`);
+  r = await api(`/api/chapters/${chs[1].id}`, json("PATCH", { number: free }));
+  assert(r.status === 400, "a taken number was accepted");
+  const moved = (await chapters(sid)).find((x) => x.id === c.id);
+  assert(moved.number === free && moved.title === "Renamed", JSON.stringify(moved));
+  await readable(c.id, c.page_count);
+  await api(`/api/chapters/${c.id}`, json("PATCH", { number: c.number, title: "" }));
+
+  r = await api(`/api/series/${sid}/cover`, json("POST", { chapterId: c.id, page: 1 }));
+  assert(r.status === 200, `cover ${r.status} ${r.body.message}`);
+  const img = await api(`/api/cover/${sid}?v=${Date.now()}`);
+  assert(img.status === 200 && String(img.type).startsWith("image/"), `cover image ${img.status} ${img.type}`);
+
+  const before = (await api(`/api/series/${sid}`)).body;
+  for (const type of [before.type === "comic" ? "manga" : "comic", before.type]) {
+    r = await put({ type });
+    assert(r.status === 200, `type ${r.status} ${r.body.message}`);
+    for (let i = 0; i < 60; i++) { s = (await api(`/api/series/${sid}`)).body; if (s.move?.status !== "moving") break; await new Promise((res) => setTimeout(res, 500)); }
+    assert(s.type === type && s.move?.status !== "error", `move: ${JSON.stringify(s.move)}`);
+    await readable(c.id, c.page_count);
+  }
+  r = await put({ source: "getcomics", source_url: "http://127.0.0.1/x" });
+  assert(r.status === 400, "a private address was accepted as a source");
+  r = await put({ source: "upload" });
+  assert(r.status === 200, `source ${r.status}`);
+  return `type moved there and back, ${(await chapters(sid)).length} chapters still readable`;
+});
+
 await check("OPDS feed still answers", async () => {
   const saved = cookie; cookie = "";
   const r = await fetch(`${base}/opds`, { headers: { Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}` } });

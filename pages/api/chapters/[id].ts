@@ -5,6 +5,7 @@ import path from "path";
 import { getApiSession } from "../../../lib/auth";
 import { checkCsrf } from "../../../lib/csrf";
 import { libraryRoots } from "../../../lib/libraryRoots";
+import { updateChapter } from "../../../lib/seriesEdit";
 
 function getAllowedChapterDirs(): string[] {
   const cfg = getSiteConfig();
@@ -19,7 +20,7 @@ function isChapterPathSafe(filePath: string): boolean {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== "DELETE") { res.status(405).end(); return; }
+  if (req.method !== "DELETE" && req.method !== "PATCH") { res.status(405).end(); return; }
 
   if (!checkCsrf(req)) { res.status(403).json({ message: "Forbidden" }); return; }
 
@@ -28,6 +29,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const id = Number(req.query.id);
   if (!Number.isFinite(id)) { res.status(400).json({ message: "Invalid id" }); return; }
+
+  if (req.method === "PATCH") {
+    const { number, title } = req.body ?? {};
+    try {
+      updateChapter(id, {
+        ...(number !== undefined && number !== "" ? { number: Number(number) } : {}),
+        ...(typeof title === "string" ? { title } : {}),
+      });
+      res.json({ ok: true });
+    } catch (e) {
+      const m = (e as Error).message;
+      res.status(m === "Chapter not found" ? 404 : 400).json({ message: m });
+    }
+    return;
+  }
 
   const chapter = db.prepare("SELECT id, file_path FROM chapters WHERE id = ?").get(id) as
     | { id: number; file_path: string }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminsOnly } from "@/app/components/AdminsOnly";
 import { useMe } from "@/app/components/MeContext";
+import AddTabs from "@/app/components/AddTabs";
 
 interface SearchHit {
   source: string;
@@ -110,12 +110,7 @@ export default function AddSeriesPage() {
 
   return (
     <div className="page">
-      <div className="dash-header">
-        <div>
-          <h1 className="dash-title">Add series</h1>
-          <p className="dash-subtitle">Search a source, then queue downloads. Have the files already? <Link href="/upload">Upload them</Link>.</p>
-        </div>
-      </div>
+      <AddTabs active="find" />
 
       <div className="chip-wrap" role="tablist" style={{ marginBottom: 12 }}>
         {TABS.map(t => (

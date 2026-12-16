@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AdminsOnly } from "@/app/components/AdminsOnly";
 import { useMe } from "@/app/components/MeContext";
 import { guessChapterNumber, assignNumbers } from "@/lib/chapterNumber";
+import AddTabs from "@/app/components/AddTabs";
 
 /** Pieces small enough for Cloudflare's 100 MB request limit, with room to spare. */
 const PIECE = 25 * 1024 * 1024;
@@ -47,7 +48,9 @@ function Upload() {
   const [newDesc, setNewDesc] = useState("");
   const [existing, setExisting] = useState<number[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
-  const [replace, setReplace] = useState(false);
+  // From a chapter's "Replace file": that number, replacing what's there.
+  const fixedNumber = params?.get("number") ?? "";
+  const [replace, setReplace] = useState(params?.get("replace") === "1");
   const [running, setRunning] = useState(false);
   const [err, setErr] = useState("");
   const [doneSeries, setDoneSeries] = useState<number | null>(null);
@@ -75,7 +78,7 @@ function Upload() {
   function renumber(list: Row[]): Row[] {
     const guesses = list.map(r => r.number.trim() !== "" ? Number(r.number) : (r.images ? null : guessChapterNumber(r.files[0].name, seriesTitle)));
     const nums = assignNumbers(guesses, existing);
-    return list.map((r, i) => (r.number.trim() !== "" ? r : { ...r, number: String(nums[i]) }));
+    return list.map((r, i) => (r.number.trim() !== "" ? r : { ...r, number: i === 0 && fixedNumber ? fixedNumber : String(nums[i]) }));
   }
 
   function addFiles(list: FileList | File[]) {
@@ -222,12 +225,7 @@ function Upload() {
 
   return (
     <div className="page page-narrow">
-      <div className="dash-header">
-        <div>
-          <h1 className="dash-title">Upload</h1>
-          <p className="dash-subtitle">Put your own comics and manga in the library: CBZ, ZIP, CBR, RAR, PDF, or a folder of page images.</p>
-        </div>
-      </div>
+      <AddTabs active="upload" />
 
       <div className="card admin-card">
         <h2 className="section-title">1. Series</h2>

@@ -36,6 +36,9 @@ interface RecentChapter {
   cover_path: string;
   cover_updated_at: string;
   is_completed: number;
+  /** How many chapters came in with this one (a batch: within a day of the newest). */
+  batch_count: number;
+  last_number: number;
 }
 
 interface FavoriteSeries {
@@ -213,14 +216,24 @@ export default async function Home() {
 
   let recentChapters: RecentChapter[] = [];
   try {
+    // One card per series: what arrived in its latest batch, opening at the first of those chapters.
     recentChapters = db.prepare(`
-      SELECT c.id as chapter_id, c.number as chapter_number, c.series_id,
-             s.title as series_title, s.cover_path, s.updated_at as cover_updated_at,
-             COALESCE(rp.completed, 0) as is_completed
-      FROM chapters c
-      JOIN series s ON s.id = c.series_id
-      LEFT JOIN read_progress rp ON rp.chapter_id = c.id AND rp.user_id = ?
-      ORDER BY c.downloaded_at DESC LIMIT 20
+      WITH latest AS (
+        SELECT series_id, MAX(downloaded_at) AS last FROM chapters GROUP BY series_id ORDER BY last DESC LIMIT 20
+      ),
+      batch AS (
+        SELECT c.id, c.series_id, c.number, l.last FROM chapters c JOIN latest l ON l.series_id = c.series_id
+        WHERE c.downloaded_at >= datetime(l.last, '-1 day')
+      )
+      SELECT (SELECT b2.id FROM batch b2 WHERE b2.series_id = b.series_id ORDER BY b2.number ASC LIMIT 1) AS chapter_id,
+             MIN(b.number) AS chapter_number, MAX(b.number) AS last_number, COUNT(*) AS batch_count, b.series_id,
+             s.title AS series_title, s.cover_path, s.updated_at AS cover_updated_at,
+             CASE WHEN SUM(COALESCE(rp.completed, 0)) = COUNT(*) THEN 1 ELSE 0 END AS is_completed
+      FROM batch b
+      JOIN series s ON s.id = b.series_id
+      LEFT JOIN read_progress rp ON rp.chapter_id = b.id AND rp.user_id = ?
+      GROUP BY b.series_id
+      ORDER BY MAX(b.last) DESC
     `).all(userId) as RecentChapter[];
   } catch { /* ignore */ }
 
@@ -332,7 +345,7 @@ export default async function Home() {
         )}
 
         {recentChapters.length > 0 && (
-          <Shelf title="Recently Added" viewAllHref="/library">
+          <Shelf title="Recently added" viewAllHref="/library">
             {recentChapters.map((ch) => (
               <ShelfCard
                 key={ch.chapter_id}
@@ -341,7 +354,7 @@ export default async function Home() {
                 hasCover={!!ch.cover_path}
                 coverUpdatedAt={ch.cover_updated_at}
                 title={ch.series_title}
-                subtitle={`Ch. ${ch.chapter_number}`}
+                subtitle={ch.batch_count > 1 ? `${ch.batch_count} new · Ch. ${ch.chapter_number}–${ch.last_number}` : `Ch. ${ch.chapter_number}`}
                 isComplete={ch.is_completed === 1}
               />
             ))}

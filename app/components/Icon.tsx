@@ -15,6 +15,12 @@ const PATHS: Record<string, React.ReactNode> = {
   menu: <><path d="M3 6h18M3 12h18M3 18h18" /></>,
   edit: <><path d="M4 20h4L19 9l-4-4L4 16z" /></>,
   refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" /></>,
+  back: <><path d="M15 18l-6-6 6-6" /></>,
+  chevron: <><path d="M9 18l6-6-6-6" /></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /></>,
+  trash: <><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></>,
+  check: <><path d="M5 12l5 5L20 7" /></>,
+  external: <><path d="M14 4h6v6M20 4L10 14M18 14v6H4V6h6" /></>,
 };
 
 export default function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {
