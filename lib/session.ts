@@ -29,12 +29,12 @@ if (!sessionPassword || sessionPassword.length < 32) {
   );
 }
 
-// Secure by default in production — set SESSION_COOKIE_SECURE=false explicitly
-// for plain-HTTP local-network installs.
+// SESSION_COOKIE_SECURE=true/false forces it. Unset: secure whenever the request came over HTTPS
+// (see sessionOptionsFor), so plain-HTTP LAN sign-in still works.
 const secureCookieEnv = process.env.SESSION_COOKIE_SECURE;
-const secureCookie = secureCookieEnv == null ? !isDev : secureCookieEnv === "true";
+const secureCookie = secureCookieEnv == null ? false : secureCookieEnv === "true";
 
-if (!isBuild && !isDev && !secureCookie) {
+if (!isBuild && !isDev && secureCookieEnv === "false") {
   console.warn(
     "[session] WARNING: SESSION_COOKIE_SECURE=false. " +
     "Session cookies will be sent over HTTP. " +
@@ -51,3 +51,15 @@ export const sessionOptions: SessionOptions = {
     sameSite: "lax",
   },
 };
+
+/**
+ * Session settings for one request. With SESSION_COOKIE_SECURE unset, the cookie is marked secure when the
+ * request came over HTTPS (Cloudflare sets X-Forwarded-Proto), and not over plain HTTP on the LAN, so
+ * signing in works both ways and the cookie never travels unencrypted from outside.
+ */
+export function sessionOptionsFor(forwardedProto: string | string[] | null | undefined): SessionOptions {
+  if (process.env.SESSION_COOKIE_SECURE != null) return sessionOptions;
+  const proto = (Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto ?? "").split(",")[0].trim();
+  return { ...sessionOptions, cookieOptions: { ...sessionOptions.cookieOptions, secure: proto === "https" } };
+}
+

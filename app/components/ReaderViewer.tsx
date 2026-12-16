@@ -83,7 +83,7 @@ export default function ReaderViewer({
 
   // Wait for the page to settle, so dragging the slider across 100 pages is one save, not 100.
   const latest = useRef({ page, total });
-  latest.current = { page: lastShown, total };
+  useEffect(() => { latest.current = { page: lastShown, total }; }, [lastShown, total]);
   useEffect(() => {
     const t = setTimeout(() => saveProgress(lastShown, lastShown >= total - 1), 400);
     return () => clearTimeout(t);

@@ -8,7 +8,6 @@ services:
       - 7080:7080
     environment:
       # A random session secret is generated into ./config on first start.
-      - SESSION_COOKIE_SECURE=false
       - DATABASE_PATH=/config/comicorbit.db
       - MANGA_DIRECTORY=/Manga
       - CONFIG_DIRECTORY=/config

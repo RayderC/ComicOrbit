@@ -116,6 +116,8 @@ export default function Login() {
           <button type="submit" className="btn btn-primary" disabled={loading} style={{ marginTop: "4px" }}>
             {loading ? "Signing in…" : "Sign In"}
           </button>
+          {/* Leaves for Amethyst's sign-in, so a full page load, not a Link. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           {sso && <a className="btn btn-secondary sso-btn" href="/api/sso?start=1">Sign in with Amethyst</a>}
         </form>
       </div>

@@ -1,7 +1,7 @@
 import { getIronSession, type IronSession } from "iron-session";
 import type { NextApiRequest, NextApiResponse } from "next";
 import db from "./db";
-import { sessionOptions, type User } from "./session";
+import { sessionOptionsFor, type User } from "./session";
 
 export type SessionData = { user?: User };
 type Row = { id: number; username: string; is_admin: number; token_version: number };
@@ -27,5 +27,5 @@ export function verify(session: IronSession<SessionData>) {
 
 /** For pages/api routes. */
 export async function getApiSession(req: NextApiRequest, res: NextApiResponse) {
-  return verify(await getIronSession<SessionData>(req, res, sessionOptions));
+  return verify(await getIronSession<SessionData>(req, res, sessionOptionsFor(req.headers["x-forwarded-proto"])));
 }

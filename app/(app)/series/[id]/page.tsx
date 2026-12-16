@@ -147,6 +147,12 @@ export default function SeriesEditor({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
+      <div className="danger-zone" style={{ marginTop: 14 }}>
+        <span className="text-muted" style={{ fontSize: 12, marginRight: "auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={s.series_folder}>Folder: <code style={{ fontSize: 11 }}>{s.series_folder || "—"}</code></span>
+        <button className="btn btn-ghost btn-sm" onClick={() => remove(false)}>Remove from library</button>
+        <button className="btn btn-danger btn-sm" onClick={() => remove(true)}><Icon name="trash" size={13} /> Delete with files</button>
+      </div>
+
       {note && <div className={`active-banner${note.bad ? " error" : ""}`} role="status"><span className="active-dot" /><span>{note.text}</span></div>}
 
       <div className="tabs">
@@ -187,11 +193,6 @@ export default function SeriesEditor({ params }: { params: Promise<{ id: string 
 
       {tab === "cover" && <CoverPanel s={s} chapters={chapters ?? []} onDone={(t, bad) => { say(t, bad); load(); }} />}
 
-      <div className="danger-zone">
-        <span className="text-muted" style={{ fontSize: 13, marginRight: "auto" }}>Folder: <code style={{ fontSize: 12 }}>{s.series_folder || "—"}</code></span>
-        <button className="btn btn-ghost btn-sm" onClick={() => remove(false)}>Remove from library</button>
-        <button className="btn btn-danger btn-sm" onClick={() => remove(true)}><Icon name="trash" size={13} /> Delete with files</button>
-      </div>
 
       {sheet === "title" && <TextSheet title="Title" value={s.title} max={255} onClose={() => setSheet(null)} onSave={v => v.trim() && save({ title: v.trim() })} />}
       {sheet === "desc" && <TextSheet title="Description" value={s.description} max={10000} long onClose={() => setSheet(null)} onSave={v => save({ description: v })} />}

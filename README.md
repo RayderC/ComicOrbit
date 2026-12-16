@@ -65,7 +65,7 @@ It signs in the account here with the same username as the Amethyst one, so crea
 | Variable | Default | Purpose |
 |---|---|---|
 | `SESSION_SECRET` | auto-generated | Min 32 chars. Written to `/config/.session_secret` on first run if not set. |
-| `SESSION_COOKIE_SECURE` | `false` | Set to `true` if you put ComicOrbit behind a TLS-terminating reverse proxy (nginx, Traefik, etc). |
+| `SESSION_COOKIE_SECURE` | (unset) | Unset: the login cookie is secure whenever the request came over HTTPS (X-Forwarded-Proto), so LAN http sign-in still works. `true`/`false` forces it. |
 | `DATABASE_PATH` | `/config/comicorbit.db` | SQLite file location. |
 | `CONFIG_DIRECTORY` | `/config` | Directory for the DB and session secret. |
 
