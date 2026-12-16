@@ -47,9 +47,8 @@ ENV PORT=7080
 ENV HOSTNAME=0.0.0.0
 ENV DATABASE_PATH=/config/comicorbit.db
 ENV CONFIG_DIRECTORY=/config
-# Defaults for plain HTTP access on a LAN. Set SESSION_COOKIE_SECURE=true
-# in docker-compose.yml if you put this behind a TLS-terminating proxy.
-ENV SESSION_COOKIE_SECURE=false
+# SESSION_COOKIE_SECURE is left unset: the login cookie is secure over HTTPS (behind a proxy or tunnel)
+# and plain over LAN http, decided per request. Set it to true/false to force one.
 
 # poppler's pdftoppm turns uploaded PDFs into page images.
 RUN apt-get update \
