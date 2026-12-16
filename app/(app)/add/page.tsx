@@ -24,7 +24,8 @@ interface SearchHit {
 interface SeriesOption { id: number; title: string; type: string; }
 
 const TABS = [
-  { id: "mangafreak", label: "Manga", site: "MangaFreak", hint: "Manga chapters, page by page." },
+  { id: "mangafreak", label: "MangaFreak", site: "MangaFreak", hint: "Manga chapters, page by page." },
+  { id: "anidream", label: "AniDream", site: "AniDream", hint: "More manga, manhwa and manhua, page by page. Try it when MangaFreak is missing a series or chapters." },
   { id: "getcomics", label: "Comics", site: "GetComics", hint: "Comic issues, packs and collections as whole files. Follow series to get every issue and new ones as they come out." },
   { id: "annas", label: "Anna's Archive", site: "Anna's Archive", hint: "Comics, graphic novels and manga volumes as single files (CBR, CBZ, PDF)." },
 ] as const;

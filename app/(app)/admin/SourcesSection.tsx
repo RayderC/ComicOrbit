@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type Settings = {
   GETCOMICS_DOMAIN: string;
+  ANIDREAM_DOMAIN: string;
   ANNAS_DOMAIN: string;
   LIBGEN_MIRRORS: string;
   DOWNLOAD_PROXY: string;
@@ -30,7 +31,7 @@ export default function SourcesSection() {
     e.preventDefault();
     setSaving(true); setMsg(null);
     const body: Record<string, string> = {
-      GETCOMICS_DOMAIN: s!.GETCOMICS_DOMAIN, ANNAS_DOMAIN: s!.ANNAS_DOMAIN, LIBGEN_MIRRORS: s!.LIBGEN_MIRRORS,
+      GETCOMICS_DOMAIN: s!.GETCOMICS_DOMAIN, ANIDREAM_DOMAIN: s!.ANIDREAM_DOMAIN, ANNAS_DOMAIN: s!.ANNAS_DOMAIN, LIBGEN_MIRRORS: s!.LIBGEN_MIRRORS,
       DOWNLOAD_PROXY: s!.DOWNLOAD_PROXY, FLARESOLVERR_URL: s!.FLARESOLVERR_URL,
     };
     if (key) body.ANNAS_MEMBER_KEY = key;
@@ -69,12 +70,18 @@ export default function SourcesSection() {
   return (
     <div className="card admin-card" id="sources">
       <h2 className="section-title">Download sources</h2>
-      <p className="settings-hint">Where comics come from. These sites change their address now and then; when one stops working, put the new one here. Save before testing.</p>
+      <p className="settings-hint">Where comics and extra manga come from. These sites change their address now and then; when one stops working, put the new one here. Save before testing.</p>
       <form onSubmit={save} className="form-stack" style={{ marginTop: 12 }}>
         <div className="form-group">
           <label className="form-label" htmlFor="src-gc">GetComics</label>
           <input {...noFill} id="src-gc" className="form-input" value={s.GETCOMICS_DOMAIN} onChange={set("GETCOMICS_DOMAIN")} placeholder="getcomics.org" />
           {testBtn("getcomics")}
+        </div>
+        <div className="form-group">
+          <label className="form-label" htmlFor="src-ad">AniDream</label>
+          <input {...noFill} id="src-ad" className="form-input" value={s.ANIDREAM_DOMAIN} onChange={set("ANIDREAM_DOMAIN")} placeholder="anidream.to" />
+          <span className="form-hint">Manga, page by page. Searches go through AniList, then keep what AniDream has.</span>
+          {testBtn("anidream")}
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="src-aa">Anna&apos;s Archive</label>

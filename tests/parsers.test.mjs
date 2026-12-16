@@ -120,3 +120,35 @@ test("Libgen titles that are only a number or an ISBN borrow the file name", asy
   assert.equal(lgDisplayTitle({ title: "1401265561; 9781401265564", fileName: "Saga Vol. 1 (2012) [digital]" }), "Saga Vol. 1");
   assert.equal(lgDisplayTitle({ title: "#3", series: "Bone" }), "Bone #3");
 });
+
+// ── AniDream (saved 2026-12-15: Boruto: Two Blue Vortex) ──
+import * as AD from "../lib/downloader/sources/anidream.ts";
+
+test("AniDream series page: ids, title, status, genres, cover, description", () => {
+  const s = AD.parseSeriesPage(page("ad-series.html"));
+  assert.equal(s.id, "ftpsjyrr");
+  assert.equal(s.anilistId, 168468);
+  assert.match(s.title, /Boruto/i);
+  assert.equal(s.status, "ongoing");
+  assert.ok(s.tags.length > 0);
+  assert.match(s.cover ?? "", /^https:\/\//);
+  assert.ok(s.description.length > 40 && !/<br|\\x3C/i.test(s.description), s.description.slice(0, 80));
+});
+
+test("AniDream reader page: whole chapter list and this chapter's pages in order", () => {
+  const html = page("ad-read16.html");
+  const list = AD.parseChapterList(html);
+  assert.ok(list.length >= 39, `${list.length} chapters`);
+  assert.deepEqual(list.slice(0, 3).map((c) => c.number), [1, 2, 3]);
+  assert.ok(list.some((c) => c.number === 16));
+  assert.equal(new Set(list.map((c) => c.number)).size, list.length, "no repeats");
+  const pages = AD.parsePageImages(html);
+  assert.equal(pages.length, 42);
+  for (const u of pages) assert.match(u, /^https:\/\/img\.anidream\.to\/manga\/image\//);
+  assert.equal(new Set(pages).size, pages.length);
+});
+
+test("AniDream: text in the page's data is unescaped", () => {
+  assert.equal(AD.jsString("a\\x3Cbr>b\\nc \\\"q\\\""), "a<br>b\nc \"q\"");
+  assert.deepEqual(AD.parseIds('x id:"abc12345",anilist_id:42,mal'), { id: "abc12345", anilistId: 42 });
+});

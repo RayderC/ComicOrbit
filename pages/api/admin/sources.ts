@@ -1,7 +1,7 @@
 // Admin → Download sources.
 //   GET            the settings (the member key only as set / not set)
 //   PUT  {..}      saves them
-//   POST ?test=getcomics|annas|libgen|proxy   tries one with a real request and says what happened
+//   POST ?test=getcomics|anidream|annas|libgen|proxy   tries one with a real request and says what happened
 import type { NextApiRequest, NextApiResponse } from "next";
 import { getApiSession } from "../../../lib/auth";
 import { checkCsrf } from "../../../lib/csrf";
@@ -17,6 +17,7 @@ function read() {
   const c = getSiteConfig();
   return {
     GETCOMICS_DOMAIN: c.GETCOMICS_DOMAIN || "getcomics.org",
+    ANIDREAM_DOMAIN: c.ANIDREAM_DOMAIN || "anidream.to",
     ANNAS_DOMAIN: c.ANNAS_DOMAIN || "annas-archive.gl",
     LIBGEN_MIRRORS: c.LIBGEN_MIRRORS || "libgen.li,libgen.gl,libgen.vg,libgen.la,libgen.bz",
     DOWNLOAD_PROXY: c.DOWNLOAD_PROXY || "",
@@ -53,6 +54,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       const updates: Record<string, string> = {};
       if ("GETCOMICS_DOMAIN" in b) updates.GETCOMICS_DOMAIN = cleanHost(b.GETCOMICS_DOMAIN, "GetComics");
+      if ("ANIDREAM_DOMAIN" in b) updates.ANIDREAM_DOMAIN = cleanHost(b.ANIDREAM_DOMAIN, "AniDream");
       if ("ANNAS_DOMAIN" in b) updates.ANNAS_DOMAIN = cleanHost(b.ANNAS_DOMAIN, "Anna's Archive");
       if ("LIBGEN_MIRRORS" in b) {
         const list = String(b.LIBGEN_MIRRORS ?? "").split(/[\s,]+/).filter(Boolean).map((h) => cleanHost(h, "Each Libgen mirror"));
@@ -98,6 +100,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (hits.length === 0) throw new Error("It answered, but found nothing for \"batman\"");
         const via = hits[0].via ? ` (${hits[0].via}, Anna's own search is behind a bot check)` : "";
         text = `Works: ${hits.length} results for "batman"${via}.`;
+      } else if (what === "anidream") {
+        const { getSource } = await import("../../../lib/downloader/sources");
+        const src = getSource("anidream");
+        const hits = await src.search("one piece");
+        if (hits.length === 0) throw new Error("AniList answered, but AniDream had none of the results for \"one piece\"");
+        const chs = await src.listChapters(hits[0].url);
+        if (chs.length === 0) throw new Error(`Found "${hits[0].title}" but couldn't read its chapter list`);
+        text = `Works: ${hits.length} results for "one piece"; "${hits[0].title}" has ${chs.length} chapters.`;
       } else if (what === "libgen") {
         const { getText } = await import("../../../lib/sourceFetch");
         const mirrors = read().LIBGEN_MIRRORS.split(",");

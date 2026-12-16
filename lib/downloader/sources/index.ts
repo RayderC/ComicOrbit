@@ -1,15 +1,17 @@
 import { mangafreakSource } from "./mangafreak";
 import { getcomicsSource } from "./getcomics";
 import { annasSource } from "./annas";
+import { anidreamSource } from "./anidream";
 import type { Source, SearchResult } from "./types";
 
 export const SOURCES: Record<string, Source> = {
   mangafreak: mangafreakSource,
+  anidream: anidreamSource,
   getcomics: getcomicsSource,
   annas: annasSource,
 };
 
-export const MANGA_SOURCES = ["mangafreak"] as const;
+export const MANGA_SOURCES = ["mangafreak", "anidream"] as const;
 export const COMIC_SOURCES = ["getcomics", "annas"] as const;
 
 export function getSource(id: string): Source {
