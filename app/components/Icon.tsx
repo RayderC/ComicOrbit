@@ -21,6 +21,7 @@ const PATHS: Record<string, React.ReactNode> = {
   trash: <><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></>,
   check: <><path d="M5 12l5 5L20 7" /></>,
   external: <><path d="M14 4h6v6M20 4L10 14M18 14v6H4V6h6" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>,
 };
 
 export default function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {

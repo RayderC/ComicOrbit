@@ -33,7 +33,7 @@ const statusLabel = (s: string) => STATUS.find(x => x.id === s)?.label ?? "Not s
 const modeLabel = (m: string) => MODES.find(x => x.id === m)?.label ?? "Left to right";
 const fmtDate = (d: string) => new Date(d.replace(" ", "T") + (d.includes("Z") ? "" : "Z")).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-type Sheet = null | "title" | "desc" | "status" | "type" | "mode" | "source" | "tags" | "cover" | { chapter: Chapter };
+type Sheet = null | "title" | "desc" | "status" | "type" | "mode" | "source" | "tags" | "cover" | "anilist" | { chapter: Chapter };
 
 async function send(url: string, method: string, body?: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
   const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
@@ -143,6 +143,7 @@ export default function SeriesEditor({ params }: { params: Promise<{ id: string 
             <Link href={`/library/${s.id}`} className="btn btn-secondary btn-sm"><Icon name="book" size={14} /> Open</Link>
             {following && <button className="btn btn-secondary btn-sm" onClick={checkNew}><Icon name="refresh" size={14} /> Check for new</button>}
             <Link href={`/upload?series=${s.id}`} className="btn btn-secondary btn-sm"><Icon name="upload" size={14} /> Upload chapters</Link>
+            <button className="btn btn-secondary btn-sm" onClick={() => setSheet("anilist")}><Icon name="search" size={14} /> Fill in from AniList</button>
           </div>
         </div>
       </div>
@@ -205,6 +206,7 @@ export default function SeriesEditor({ params }: { params: Promise<{ id: string 
         options={[{ id: "manga", label: "Manga", hint: "Kept in the Manga folder" }, { id: "comic", label: "Comic", hint: "Kept in the Comics folder" }]} />}
       {sheet === "source" && <SourceSheet s={s} onClose={() => setSheet(null)} onSave={(source, url) => save({ source, source_url: url })} />}
       {sheet === "cover" && <Modal title="Cover" onClose={() => setSheet(null)}><CoverPanel s={s} chapters={chapters ?? []} compact onDone={(t, bad) => { say(t, bad); if (!bad) setSheet(null); load(); }} /></Modal>}
+      {sheet === "anilist" && <AnilistSheet s={s} onClose={() => setSheet(null)} onDone={(t, bad) => { say(t, bad); if (!bad) setSheet(null); load(); }} />}
       {sheet && typeof sheet === "object" && <ChapterSheet s={s} c={sheet.chapter} onClose={() => setSheet(null)} onDone={(t, bad) => { say(t, bad); if (!bad) { setSheet(null); load(); } }} />}
     </div>
   );
@@ -379,5 +381,100 @@ function CoverPanel({ s, chapters, compact, onDone }: { s: Series; chapters: Cha
         <div style={{ marginTop: 14 }}><button className="btn btn-ghost btn-sm" onClick={revert}>Go back to the original cover</button></div>
       )}
     </div>
+  );
+}
+
+interface AniHit {
+  id: number; title: string; altTitle: string; format: string; status: string; chapters: number | null; year: number | null;
+  genres: string[]; description: string; cover?: string;
+}
+const FORMAT: Record<string, string> = { MANGA: "Manga", ONE_SHOT: "One-shot", NOVEL: "Novel" };
+const ANI_STATUS: Record<string, string> = { RELEASING: "Ongoing", FINISHED: "Finished", HIATUS: "On hiatus", CANCELLED: "Cancelled", NOT_YET_RELEASED: "Not out yet" };
+
+/** Search AniList for the series, pick the right one, then choose which details to copy over. */
+function AnilistSheet({ s, onClose, onDone }: { s: Series; onClose: () => void; onDone: (t: string, bad?: boolean) => void }) {
+  const [q, setQ] = useState(s.title);
+  const [hits, setHits] = useState<AniHit[] | null>(null);
+  const [error, setError] = useState("");
+  const [pick, setPick] = useState<AniHit | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ description: !s.description, status: s.status === "unknown", tags: true, cover: !s.cover_path, title: false });
+
+  const search = useCallback(async (text: string) => {
+    if (!text.trim()) return;
+    setError(""); setHits(null); setPick(null);
+    const r = await fetch(`/api/anilist/search?q=${encodeURIComponent(text.trim())}`).catch(() => null);
+    const d = await r?.json().catch(() => null);
+    if (!r?.ok) { setError(d?.message || "Couldn't search AniList"); setHits([]); return; }
+    setHits(Array.isArray(d) ? d : []);
+  }, []);
+  const first = useRef(false);
+  useEffect(() => { if (!first.current) { first.current = true; search(s.title); } }, [search, s.title]);
+
+  async function apply() {
+    if (!pick) return;
+    setBusy(true);
+    const r = await send(`/api/series/${s.id}/anilist`, "POST", { anilistId: pick.id, fields: f });
+    setBusy(false);
+    if (!r.ok) { onDone(String(r.data.message || "Couldn't fill it in"), true); return; }
+    const done = (r.data.done as string[]) ?? [];
+    const msg = done.length ? `Filled in the ${done.join(", ")} from AniList.` : "Linked to AniList. Nothing else was changed.";
+    onDone(r.data.coverError ? `${msg} ${r.data.coverError}` : msg, !!r.data.coverError && !done.length);
+  }
+
+  const meta = (h: AniHit) => [FORMAT[h.format] ?? h.format, h.year, h.chapters ? `${h.chapters} ch` : "", ANI_STATUS[h.status] ?? ""].filter(Boolean).join(" · ");
+  const opt = (k: keyof typeof f, label: string, preview: string, disabled = false) => (
+    <label className="check-row" style={{ alignItems: "flex-start", opacity: disabled ? 0.5 : 1 }}>
+      <input type="checkbox" checked={f[k] && !disabled} disabled={disabled} onChange={e => setF({ ...f, [k]: e.target.checked })} style={{ marginTop: 2 }} />
+      <span style={{ minWidth: 0 }}><b style={{ color: "var(--text)" }}>{label}</b>{preview && <small style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{preview}</small>}</span>
+    </label>
+  );
+
+  return (
+    <Modal title="Fill in from AniList" onClose={onClose} footer={pick ? <>
+      <button className="btn btn-ghost btn-sm" onClick={() => setPick(null)}>Back</button>
+      <button className="btn btn-primary btn-sm" disabled={busy} onClick={apply}>{busy ? "Filling in…" : "Fill in"}</button>
+    </> : undefined}>
+      {!pick ? (
+        <>
+          <form onSubmit={e => { e.preventDefault(); search(q); }} style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+            <input className="form-input" value={q} onChange={e => setQ(e.target.value)} placeholder="Series title" />
+            <button className="btn btn-secondary btn-sm" type="submit">Search</button>
+          </form>
+          {s.type === "comic" && <p className="settings-hint" style={{ marginBottom: 10 }}>AniList has manga, manhwa and manhua. Western comics usually aren&apos;t on it.</p>}
+          {error && <p className="form-error">{error}</p>}
+          {hits === null ? <p className="settings-hint">Searching…</p> : !hits.length && !error ? <p className="settings-hint">No matches. Try a shorter or different title.</p> : (
+            <div className="choice-list">
+              {hits.map(h => (
+                <button key={h.id} className="choice" onClick={() => setPick(h)} style={{ alignItems: "center" }}>
+                  <span style={{ width: 40, height: 56, flexShrink: 0, borderRadius: 4, overflow: "hidden", background: "var(--surface-3)" }}>
+                    {h.cover && <img src={`/api/proxy-img?url=${encodeURIComponent(h.cover)}`} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                  </span>
+                  <span style={{ minWidth: 0 }}>{h.title}<small>{h.altTitle ? `${h.altTitle} · ` : ""}{meta(h)}</small></span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div style={{ display: "flex", gap: 12, marginBottom: 14 }}>
+            {pick.cover && <img src={`/api/proxy-img?url=${encodeURIComponent(pick.cover)}`} alt="" style={{ width: 64, height: 90, objectFit: "cover", borderRadius: 4, flexShrink: 0 }} />}
+            <div style={{ minWidth: 0 }}>
+              <b>{pick.title}</b>
+              <p className="settings-hint" style={{ margin: "2px 0 0" }}>{meta(pick)}</p>
+            </div>
+          </div>
+          <p className="settings-hint" style={{ marginBottom: 8 }}>Copy these onto <b>{s.title}</b>:</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {opt("description", "Description", pick.description ? pick.description.slice(0, 120) : "AniList has none", !pick.description)}
+            {opt("status", "Status", ANI_STATUS[pick.status] ?? "AniList doesn't say", !["RELEASING", "FINISHED", "HIATUS"].includes(pick.status))}
+            {opt("tags", "Genres as tags", pick.genres.length ? `${pick.genres.join(", ")} (added to the tags already there)` : "AniList has none", !pick.genres.length)}
+            {opt("cover", "Cover", s.cover_path ? "Replaces the current cover. You can put the old one back on the Cover tab." : "", !pick.cover)}
+            {opt("title", "Title", `Rename to "${pick.title}". The folder on disk keeps its name.`, pick.title === s.title)}
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
