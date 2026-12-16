@@ -13,6 +13,8 @@ export type AdminUser = {
   created_at: string;
   /** 1 when the account has AniList connected. */
   anilist: number;
+  amethyst?: number;
+  no_password?: number;
 };
 
 async function send(url: string, method: string, body?: unknown) {
@@ -50,6 +52,8 @@ export default function UsersSection({ users, reload, creating, setCreating }: {
                   <span className="flex gap-2">
                     {u.is_admin === 1 && <span className="badge badge-purple">Admin</span>}
                     {u.anilist === 1 && <span className="badge badge-cyan">AniList</span>}
+                    {u.amethyst === 1 && <span className="badge badge-green" title="Linked to an Amethyst account: signing in through Amethyst opens this account">Amethyst</span>}
+                    {u.no_password === 1 && <span className="badge" title="Made by Amethyst with no password: they can only sign in through Amethyst until an admin sets one here">No password</span>}
                   </span>
                 </div>
                 <div className="row-stats">
