@@ -17,6 +17,8 @@ export type SsoPass = {
   /** The role Amethyst wants here, and when it was set there (ms). The newer of this and a change made in the app wins. */
   role?: string;
   roleAt?: number;
+  /** Amethyst's own address when it signed this. Apps keep it, so they follow Amethyst when it moves. */
+  iss?: string;
 };
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
@@ -61,7 +63,30 @@ export function verifyPass(secret: string, token: unknown, want: { aud: string; 
   if (p.exact !== true) delete p.exact;
   if (typeof p.role !== "string" || !/^[a-z]{1,20}$/.test(p.role)) delete p.role;
   if (typeof p.roleAt !== "number" || !Number.isFinite(p.roleAt) || p.roleAt < 0) p.roleAt = 0;
+  if (typeof p.iss !== "string" || amethystOrigin(p.iss) !== p.iss) delete p.iss;
   return p;
+}
+
+/**
+ * Amethyst's address, signed with the shared secret and dated, for the Hub's links into the apps (?via=…&vsig=…).
+ * An app trusts an address with a good signature without anyone typing it in, so when Amethyst moves to a new
+ * domain the apps follow it from the next Hub click or sign-in: nobody has to change each app.
+ */
+export function signVia(secret: string, origin: string, now = Date.now()): string {
+  const t = Math.floor(now / 1000);
+  return `${t}.${b64(mac(secret, `via:${origin}:${t}`))}`;
+}
+
+/** The address in a Hub link if its signature checks out with this app's secret and it's under a week old; else null. */
+export function checkedVia(secret: string, via: unknown, vsig: unknown, now = Date.now()): string | null {
+  const origin = amethystOrigin(via);
+  if (!origin || origin !== via || typeof vsig !== "string" || vsig.length > 200) return null;
+  const [ts, sig] = vsig.split(".");
+  const t = Number(ts);
+  if (!sig || !Number.isInteger(t) || Math.abs(now / 1000 - t) > 7 * 86400) return null;
+  const want = mac(secret, `via:${origin}:${t}`);
+  const got = Buffer.from(sig, "base64url");
+  return got.length === want.length && crypto.timingSafeEqual(got, want) ? origin : null;
 }
 
 /** The address the browser used to reach this app, like http://192.168.1.5:7100. Tunnels and proxies are taken into account. */
