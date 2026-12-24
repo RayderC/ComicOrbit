@@ -103,13 +103,13 @@ export default function SourcesSection() {
         </div>
         <div className="form-group" style={{ paddingTop: 12, borderTop: "1px solid var(--border)" }}>
           <label className="form-label" htmlFor="src-proxy">Download through a proxy (VPN) <span className="form-hint">(optional)</span></label>
-          <input {...noFill} id="src-proxy" className="form-input" value={s.DOWNLOAD_PROXY} onChange={set("DOWNLOAD_PROXY")} placeholder="http://192.168.1.117:8888" />
+          <input {...noFill} id="src-proxy" className="form-input" value={s.DOWNLOAD_PROXY} onChange={set("DOWNLOAD_PROXY")} placeholder="http://192.168.1.5:8888" />
           <span className="form-hint">Every request to a download source goes through this HTTP proxy, such as gluetun&apos;s built-in one, so it leaves from the VPN. Leave it empty to download directly.</span>
           {testBtn("proxy")}
         </div>
         <div className="form-group">
           <label className="form-label" htmlFor="src-fs">FlareSolverr <span className="form-hint">(optional)</span></label>
-          <input {...noFill} id="src-fs" className="form-input" value={s.FLARESOLVERR_URL} onChange={set("FLARESOLVERR_URL")} placeholder="http://192.168.1.117:8191" />
+          <input {...noFill} id="src-fs" className="form-input" value={s.FLARESOLVERR_URL} onChange={set("FLARESOLVERR_URL")} placeholder="http://192.168.1.5:8191" />
           <span className="form-hint">If you run FlareSolverr, Anna&apos;s own search goes through it to get past the bot check.</span>
         </div>
         {msg && <p className={msg.ok ? "settings-hint" : "form-error"} role="status">{msg.text}</p>}

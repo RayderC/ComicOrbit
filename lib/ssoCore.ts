@@ -98,7 +98,7 @@ export function originFrom(get: (name: string) => string | string[] | null | und
 }
 
 /**
- * Amethyst's address as typed into the admin page or AMETHYST_URL: "rayder.xyz", "https://rayder.xyz/",
+ * Amethyst's address as typed into the admin page or AMETHYST_URL: "example.com", "https://example.com/",
  * "http://192.168.1.5:3000/dashboard" all work. No scheme means https. Returns just the origin, or null.
  */
 export function amethystOrigin(input: unknown): string | null {

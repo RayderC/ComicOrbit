@@ -50,7 +50,11 @@ docker compose up -d
 # then open http://localhost:7080
 ```
 
-On first launch you'll be redirected to the **setup page** to create the admin account (pre-filled as `admin / admin` — change the password after you log in).
+On first launch you'll be redirected to the **setup page** to create the admin account.
+
+**Create the admin account before you put it on the internet.** Until one exists, whoever opens the site first becomes the admin.
+
+The Docker image is for 64-bit Intel and AMD machines (`linux/amd64`). On ARM, such as a Raspberry Pi, build it yourself with `docker build -t comicorbit .` from a copy of this repo; that hasn't been tested.
 
 ---
 

@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const body = req.body ?? {};
   if (body.off) { saveSsoConfig(null); return res.json(status()); }
   const url = amethystOrigin(body.url);
-  if (!url) return res.status(400).json({ message: "Put in Amethyst's address, like rayder.xyz or http://192.168.1.5:3000" });
+  if (!url) return res.status(400).json({ message: "Put in Amethyst's address, like example.com or http://192.168.1.5:3000" });
   const secret = String(body.secret ?? "").trim();
   if (!isGoodSecret(secret)) return res.status(400).json({ message: "Paste the whole shared secret from Amethyst (Dashboard → System)" });
   saveSsoConfig({ url, secret });

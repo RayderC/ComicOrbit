@@ -36,7 +36,7 @@ function cleanUrl(v: unknown, label: string): string {
   const s = String(v ?? "").trim();
   if (!s) return "";
   let u: URL;
-  try { u = new URL(s); } catch { throw new Error(`${label} should be an address like http://192.168.1.117:8888`); }
+  try { u = new URL(s); } catch { throw new Error(`${label} should be an address like http://192.168.1.5:8888`); }
   if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error(`${label} must start with http:// or https://`);
   if (u.username || u.password) throw new Error(`${label} can't have a password in it`);
   return u.toString().replace(/\/$/, "");

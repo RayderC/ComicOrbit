@@ -16,3 +16,5 @@ services:
       - ./config:/config
       # Library: downloaded CBZ files
       - ./Manga:/Manga
+      # Library: downloaded comics (without this they'd be lost when the container is updated)
+      - ./Comics:/Comics
