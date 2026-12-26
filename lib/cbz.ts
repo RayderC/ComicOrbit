@@ -63,12 +63,30 @@ export function sniffImageExt(buf: Buffer): string {
 
 export interface CbzEntry { name: string; index: number; }
 
-// Returns sorted image entries inside a CBZ (read-only).
-export function listCbzImages(cbzPath: string): Promise<CbzEntry[]> {
+// The page list of recently opened archives, so turning a page doesn't read the whole index again.
+// An archive that changed on disk (other time or size) is read afresh.
+const INDEX_CACHE_MAX = 40;
+const indexCache = new Map<string, { mtimeMs: number; size: number; pages: Entry[] }>();
+
+async function pageIndex(cbzPath: string): Promise<Entry[]> {
+  const st = await fs.promises.stat(cbzPath);
+  const hit = indexCache.get(cbzPath);
+  indexCache.delete(cbzPath);
+  if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) {
+    indexCache.set(cbzPath, hit); // most recently used goes last
+    return hit.pages;
+  }
+  const pages = await readPageIndex(cbzPath);
+  indexCache.set(cbzPath, { mtimeMs: st.mtimeMs, size: st.size, pages });
+  if (indexCache.size > INDEX_CACHE_MAX) indexCache.delete(indexCache.keys().next().value!);
+  return pages;
+}
+
+function readPageIndex(cbzPath: string): Promise<Entry[]> {
   return new Promise((resolve, reject) => {
     yauzl.open(cbzPath, { lazyEntries: true }, (err, zip) => {
       if (err || !zip) return reject(err || new Error("zip open failed"));
-      const entries: string[] = [];
+      const entries: Entry[] = [];
       let truncated = false;
       zip.on("error", reject);
       zip.on("entry", (entry: Entry) => {
@@ -81,61 +99,61 @@ export function listCbzImages(cbzPath: string): Promise<CbzEntry[]> {
           return;
         }
         if (!entry.fileName.endsWith("/") && IMG_EXT.test(entry.fileName) && isSafeEntryName(entry.fileName)) {
-          entries.push(entry.fileName);
+          entries.push(entry);
         }
         zip.readEntry();
       });
       zip.on("end", () => {
-        entries.sort(naturalCompare);
-        resolve(entries.map((name, index) => ({ name, index })));
+        entries.sort((a, b) => naturalCompare(a.fileName, b.fileName));
+        resolve(entries);
       });
       zip.readEntry();
     });
   });
 }
 
-// Stream a single image (by index in the sorted list) from a CBZ to a writable.
-export async function streamCbzImage(cbzPath: string, pageIndex: number): Promise<{ buffer: Buffer; name: string }> {
-  const list = await listCbzImages(cbzPath);
-  if (pageIndex < 0 || pageIndex >= list.length) {
+// Returns sorted image entries inside a CBZ (read-only).
+export async function listCbzImages(cbzPath: string): Promise<CbzEntry[]> {
+  return (await pageIndex(cbzPath)).map((e, index) => ({ name: e.fileName, index }));
+}
+
+// Reads a single image (by index in the sorted list) from a CBZ.
+export async function streamCbzImage(cbzPath: string, pageNumber: number): Promise<{ buffer: Buffer; name: string }> {
+  const pages = await pageIndex(cbzPath);
+  if (pageNumber < 0 || pageNumber >= pages.length) {
     throw new Error("Page out of range");
   }
-  const target = list[pageIndex].name;
+  const entry = pages[pageNumber];
 
   return new Promise((resolve, reject) => {
-    yauzl.open(cbzPath, { lazyEntries: true }, (err, zip: ZipFile | undefined) => {
+    // yauzl only closes the file by itself after reading the whole index, so this closes it.
+    yauzl.open(cbzPath, { lazyEntries: true, autoClose: false }, (err, zip: ZipFile | undefined) => {
       if (err || !zip) return reject(err || new Error("zip open failed"));
-      zip.on("error", reject);
-      zip.on("entry", (entry: Entry) => {
-        if (entry.fileName !== target) {
-          zip.readEntry();
-          return;
-        }
-        zip.openReadStream(entry, (e, stream) => {
-          if (e || !stream) return reject(e || new Error("read stream failed"));
-          const chunks: Buffer[] = [];
-          let total = 0;
-          let aborted = false;
-          stream.on("data", (c: Buffer) => {
-            if (aborted) return;
-            total += c.length;
-            if (total > MAX_DECOMPRESSED_BYTES) {
-              aborted = true;
-              stream.destroy();
-              reject(new Error(`CBZ page exceeds ${MAX_DECOMPRESSED_BYTES} bytes`));
-              return;
-            }
-            chunks.push(c);
-          });
-          stream.on("end", () => {
-            if (aborted) return;
-            resolve({ buffer: Buffer.concat(chunks), name: entry.fileName });
-          });
-          stream.on("error", (err) => { if (!aborted) reject(err); });
+      const fail = (e: Error) => { zip.close(); reject(e); };
+      zip.on("error", fail);
+      zip.openReadStream(entry, (e, stream) => {
+        if (e || !stream) return fail(e || new Error("read stream failed"));
+        const chunks: Buffer[] = [];
+        let total = 0;
+        let aborted = false;
+        stream.on("data", (c: Buffer) => {
+          if (aborted) return;
+          total += c.length;
+          if (total > MAX_DECOMPRESSED_BYTES) {
+            aborted = true;
+            stream.destroy();
+            fail(new Error(`CBZ page exceeds ${MAX_DECOMPRESSED_BYTES} bytes`));
+            return;
+          }
+          chunks.push(c);
         });
+        stream.on("end", () => {
+          if (aborted) return;
+          zip.close();
+          resolve({ buffer: Buffer.concat(chunks), name: entry.fileName });
+        });
+        stream.on("error", (er) => { if (!aborted) { aborted = true; fail(er); } });
       });
-      zip.on("end", () => reject(new Error("entry not found")));
-      zip.readEntry();
     });
   });
 }

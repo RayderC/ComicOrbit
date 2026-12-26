@@ -5,6 +5,7 @@ import path from "path";
 import db, { getSiteConfig } from "@/lib/db";
 import { safeFetch } from "@/lib/safeUrl";
 import { libraryRoots } from "@/lib/libraryRoots";
+import { fileEtag, notModified } from "@/lib/httpCache";
 
 export const runtime = "nodejs";
 
@@ -23,7 +24,10 @@ function isPathWithinAllowedDirs(filePath: string): boolean {
   return getAllowedLocalDirs().some((dir) => resolved.startsWith(dir + path.sep) || resolved === dir);
 }
 
-export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+// ?v= is when the series last changed, and a new cover changes it, so that address can be kept. Without it, ask each time.
+const cacheFor = (req: NextRequest) => req.nextUrl.searchParams.get("v") ? "private, max-age=2592000, immutable" : "private, no-cache";
+
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const session = await getVerifiedSession();
   if (!session.user) {
     return NextResponse.json({ message: "Login required" }, { status: 401 });
@@ -52,7 +56,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
         return NextResponse.json({ message: "upstream returned non-image content" }, { status: 502 });
       }
       return new NextResponse(new Uint8Array(buffer), {
-        headers: { "Content-Type": contentType, "Cache-Control": "no-cache, must-revalidate" },
+        headers: { "Content-Type": contentType, "Cache-Control": cacheFor(req) },
       });
     } catch {
       return NextResponse.json({ message: "proxy failed" }, { status: 502 });
@@ -64,8 +68,11 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ message: "forbidden" }, { status: 403 });
   }
 
-  if (!fs.existsSync(cover)) return NextResponse.json({ message: "missing on disk" }, { status: 404 });
-  const data = fs.readFileSync(cover);
+  let st: fs.Stats;
+  try { st = await fs.promises.stat(cover); } catch { return NextResponse.json({ message: "missing on disk" }, { status: 404 }); }
+  const cache = { "Cache-Control": cacheFor(req), ETag: fileEtag(st) };
+  if (notModified(req, cache.ETag)) return new NextResponse(null, { status: 304, headers: cache });
+  const data = await fs.promises.readFile(cover);
   const ext = path.extname(cover).toLowerCase();
   const mime =
     ext === ".png" ? "image/png" :
@@ -73,6 +80,6 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     ext === ".gif" ? "image/gif" :
     "image/jpeg";
   return new NextResponse(new Uint8Array(data), {
-    headers: { "Content-Type": mime, "Cache-Control": "no-cache, must-revalidate" },
+    headers: { "Content-Type": mime, ...cache },
   });
 }

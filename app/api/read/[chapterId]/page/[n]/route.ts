@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getVerifiedSession } from "@/lib/authServer";
 import db from "@/lib/db";
+import fs from "fs";
 import { streamCbzImage } from "@/lib/cbz";
+import { fileEtag, notModified } from "@/lib/httpCache";
 
 export const runtime = "nodejs";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   ctx: { params: Promise<{ chapterId: string; n: string }> }
 ) {
   const session = await getVerifiedSession();
@@ -25,6 +27,8 @@ export async function GET(
   if (!row) return NextResponse.json({ message: "Chapter not found" }, { status: 404 });
 
   try {
+    const cache = { "Cache-Control": "private, max-age=300", ETag: fileEtag(await fs.promises.stat(row.file_path), String(pageIdx)) };
+    if (notModified(req, cache.ETag)) return new NextResponse(null, { status: 304, headers: cache });
     const { buffer, name } = await streamCbzImage(row.file_path, pageIdx);
     const ext = name.split(".").pop()?.toLowerCase();
     const mime =
@@ -33,7 +37,7 @@ export async function GET(
       ext === "gif" ? "image/gif" :
       "image/jpeg";
     return new NextResponse(new Uint8Array(buffer), {
-      headers: { "Content-Type": mime, "Cache-Control": "private, max-age=300" },
+      headers: { "Content-Type": mime, ...cache },
     });
   } catch (e) {
     void e;

@@ -4,6 +4,7 @@ import { CBZ_MIME } from "@/lib/opds";
 import db, { getSiteConfig } from "@/lib/db";
 import fs from "fs";
 import path from "path";
+import { Readable } from "stream";
 import { libraryRoots } from "@/lib/libraryRoots";
 
 export const runtime = "nodejs";
@@ -38,11 +39,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ chapterId: 
   if (!isInsideAllowedDirs(row.file_path)) return new NextResponse("Forbidden", { status: 403 });
   if (!fs.existsSync(row.file_path)) return new NextResponse("Missing on disk", { status: 404 });
 
-  const buf = fs.readFileSync(row.file_path);
   const filename = `${row.series_title} - ${Number.isInteger(row.number) ? row.number : row.number.toFixed(1)}.cbz`
     .replace(/[\\/]/g, "_");
 
-  return new NextResponse(new Uint8Array(buf), {
+  // Sent piece by piece: a big volume can be hundreds of megabytes.
+  return new NextResponse(Readable.toWeb(fs.createReadStream(row.file_path)) as ReadableStream, {
     headers: {
       "Content-Type": CBZ_MIME,
       "Content-Disposition": `attachment; filename="${filename.replace(/[^\x20-\x7e]|"/g, "_")}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
