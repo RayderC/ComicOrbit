@@ -106,3 +106,31 @@ test("a file picked to add to a series takes the next free number when its own i
   const free = await imp.importIntoSeries(id, [await cbz("x.cbz", 1)], { number: 9, onExisting: "renumber", consumeInputs: true });
   assert.deepEqual(free.added.map((a) => a.number), [9], "a free number is kept");
 });
+
+const cover = (id) => db.prepare("SELECT cover_path FROM series WHERE id = ?").get(id).cover_path;
+// A private address is refused before any request, so this fails the way a blocked or dead cover link does.
+const DEAD = "http://127.0.0.1/cover.jpg";
+
+test("a web cover that can't be fetched is replaced by the first page", async () => {
+  const id = newSeries("Dead Cover");
+  db.prepare("UPDATE series SET cover_path = ? WHERE id = ?").run(DEAD, id);
+  await imp.importIntoSeries(id, [await cbz("Dead Cover 001.cbz", 2)], { number: 1, consumeInputs: true });
+  assert.ok(fs.existsSync(cover(id)), "cover is a file on disk");
+});
+
+test("repairCovers mends blank, dead and lost covers, and leaves good ones alone", async () => {
+  const ids = {};
+  for (const k of ["blank", "dead", "lost", "good"]) {
+    ids[k] = newSeries(`Repair ${k}`);
+    await imp.importIntoSeries(ids[k], [await cbz(`${k} 001.cbz`, 2)], { number: 1, consumeInputs: true });
+  }
+  const set = (id, v) => db.prepare("UPDATE series SET cover_path = ? WHERE id = ?").run(v, id);
+  set(ids.blank, ""); set(ids.dead, DEAD); set(ids.lost, path.join(root, "gone.jpg"));
+  const custom = path.join(root, "custom.png");
+  fs.writeFileSync(custom, png());
+  set(ids.good, custom);
+  assert.equal(await imp.repairCovers(), 3);
+  for (const k of ["blank", "dead", "lost"]) assert.ok(fs.existsSync(cover(ids[k])), k);
+  assert.equal(cover(ids.good), custom);
+  assert.equal(await imp.repairCovers(), 0, "nothing left to do");
+});

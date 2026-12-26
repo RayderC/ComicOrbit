@@ -9,7 +9,8 @@ import { publish, remove } from "./progress";
 import { enqueueChapterNotification } from "../notificationOutbox";
 import { buildComicInfoXml } from "../comicinfo";
 import type { Source } from "./sources/types";
-import { importIntoSeries } from "../importMedia";
+import { importIntoSeries, setCoverIfMissing } from "../importMedia";
+import { bookTitle } from "../chapterNumber";
 import { rootForType } from "../libraryRoots";
 
 const POLL_MS = 5000;
@@ -309,7 +310,7 @@ async function runJob(job: QueueRow): Promise<void> {
         try {
           // A file someone picked to add to this series goes in even if its number is taken (next free number);
           // the series' own downloads skip what it already has.
-          const r = await importIntoSeries(s.id, inputs, { number: ch.number, onExisting: override ? "renumber" : "skip", consumeInputs: true });
+          const r = await importIntoSeries(s.id, inputs, { number: ch.number, title: bookTitle(ch.title || ""), onExisting: override ? "renumber" : "skip", consumeInputs: true });
           if (r.added.length === 0 && r.skipped.length === 0) throw new Error("nothing readable in the download");
         } finally {
           if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -399,6 +400,8 @@ async function runJob(job: QueueRow): Promise<void> {
   }
 
   aborts.delete(job.id);
+  // Page-by-page chapters don't go through importIntoSeries, which does this for whole files.
+  if (completed > 0) await setCoverIfMissing(s.id, folder).catch((e) => console.warn("[downloader] cover:", e));
   if (failed > 0) {
     // Report it, so the queue doesn't say "complete" with chapters missing. Retrying only fetches what's missing.
     setStatus(job.id, {

@@ -53,3 +53,11 @@ test("collections are spotted", () => {
   assert.ok(looksLikeCollection("Saga Compendium One.cbz"));
   assert.ok(!looksLikeCollection("Batman 001.cbz"));
 });
+
+test("whole books get a name, single issues don't", async () => {
+  const { bookTitle } = await import("../lib/chapterNumber.ts");
+  assert.equal(bookTitle("Secret Wars - Battleworld Omnibus Vol. 3 (2025)"), "Secret Wars - Battleworld Omnibus Vol. 3");
+  assert.equal(bookTitle("Saga Vol. 2 (2013)"), "Saga Vol. 2");
+  assert.equal(bookTitle("Saga #54 (2018)"), "");
+  assert.equal(bookTitle("Batman Vol. 3 #12"), "");
+});

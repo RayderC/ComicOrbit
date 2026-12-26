@@ -19,6 +19,10 @@ export async function register() {
   // Backfill page counts in the background; failures here are non-fatal.
   backfillPageCounts().catch((e) => console.warn("[instrumentation] backfill:", e));
 
+  // Series whose cover never saved get one, also in the background.
+  const { repairCovers } = await import("./lib/importMedia");
+  repairCovers().catch((e) => console.warn("[instrumentation] covers:", e));
+
   startWorker();
   startOutboxFlusher();
 

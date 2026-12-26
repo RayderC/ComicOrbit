@@ -9,6 +9,8 @@ import { convertInputs, ConvertError, type InputFile } from "./mediaConvert";
 import { assignNumbers } from "./chapterNumber";
 import { streamCbzImage, sniffImageExt } from "./cbz";
 import { sanitizeFsName } from "./url";
+import { safeFetch } from "./safeUrl";
+import { sourceFetch, BROWSER_UA } from "./sourceFetch";
 import { enqueueChapterNotification } from "./notificationOutbox";
 import { createStage } from "./uploadStage";
 import { mangaRoot, rootForType, libraryRoots } from "./libraryRoots";
@@ -162,20 +164,68 @@ export async function importIntoSeries(seriesId: number, inputs: InputFile[], op
   }
 }
 
-/** First page of the lowest-numbered chapter becomes the cover, when the series has none. */
-export async function setCoverIfMissing(seriesId: number, folder: string): Promise<void> {
-  const s = getSeries(seriesId);
-  if (!s || (s.cover_path && (/^https?:/i.test(s.cover_path) || fs.existsSync(s.cover_path)))) return;
-  const first = db.prepare("SELECT file_path FROM chapters WHERE series_id = ? ORDER BY number ASC LIMIT 1").get(seriesId) as { file_path: string } | undefined;
-  if (!first) return;
+/** Saves a web cover into the series folder, so it doesn't depend on the site staying up. False if it can't be had. */
+async function saveRemoteCover(seriesId: number, folder: string, url: string): Promise<boolean> {
   try {
-    const { buffer } = await streamCbzImage(first.file_path, 0);
+    const { buffer, contentType } = await safeFetch(url, {
+      maxBytes: 10 * 1024 * 1024,
+      timeoutMs: 15_000,
+      headers: { "User-Agent": BROWSER_UA, Accept: "image/webp,image/apng,image/*;q=0.8" },
+      fetchImpl: sourceFetch,
+    });
+    if (!contentType.startsWith("image/")) throw new Error(`got ${contentType || "no content type"}, not an image`);
+    fs.mkdirSync(folder, { recursive: true });
     const target = path.join(folder, `cover_image${sniffImageExt(buffer)}`);
     fs.writeFileSync(target, buffer);
     db.prepare("UPDATE series SET cover_path = ?, updated_at = datetime('now') WHERE id = ?").run(target, seriesId);
+    return true;
   } catch (e) {
-    console.warn("[import] couldn't make a cover:", (e as Error).message);
+    console.warn(`[cover] series ${seriesId}: web cover failed:`, (e as Error).message);
+    return false;
   }
+}
+
+/**
+ * Makes sure a series has a cover on disk. A cover that's only a web address is saved here; if that fails
+ * (sites block hotlinking, or the picture is gone), or there's no cover at all, the first page of the
+ * lowest-numbered chapter that opens is used.
+ */
+export async function setCoverIfMissing(seriesId: number, folder: string): Promise<void> {
+  const s = getSeries(seriesId);
+  if (!s) return;
+  const remote = /^https?:/i.test(s.cover_path);
+  if (s.cover_path && !remote && fs.existsSync(s.cover_path)) return;
+  if (remote && await saveRemoteCover(seriesId, folder, s.cover_path)) return;
+  const chapters = db.prepare("SELECT file_path FROM chapters WHERE series_id = ? ORDER BY number ASC LIMIT 5").all(seriesId) as { file_path: string }[];
+  for (const ch of chapters) {
+    try {
+      const { buffer } = await streamCbzImage(ch.file_path, 0);
+      const target = path.join(folder, `cover_image${sniffImageExt(buffer)}`);
+      fs.writeFileSync(target, buffer);
+      db.prepare("UPDATE series SET cover_path = ?, updated_at = datetime('now') WHERE id = ?").run(target, seriesId);
+      return;
+    } catch (e) {
+      console.warn(`[cover] series ${seriesId}: couldn't use a page of ${path.basename(ch.file_path)}:`, (e as Error).message);
+    }
+  }
+}
+
+/** Gives every downloaded series without a working cover one. Run at startup, to mend what's already in the library. */
+export async function repairCovers(): Promise<number> {
+  const rows = db.prepare(`
+    SELECT id, cover_path, series_folder FROM series s
+    WHERE series_folder != '' AND EXISTS (SELECT 1 FROM chapters WHERE series_id = s.id)
+  `).all() as { id: number; cover_path: string; series_folder: string }[];
+  let fixed = 0;
+  for (const r of rows) {
+    // A folder that isn't there is more likely an unmounted disk than a lost cover: leave it alone.
+    if (!fs.existsSync(r.series_folder)) continue;
+    if (r.cover_path && !/^https?:/i.test(r.cover_path) && fs.existsSync(r.cover_path)) continue;
+    await setCoverIfMissing(r.id, r.series_folder);
+    if (getSeries(r.id)?.cover_path !== r.cover_path) fixed++;
+  }
+  if (fixed) console.log(`[cover] added ${fixed} missing cover${fixed === 1 ? "" : "s"}`);
+  return fixed;
 }
 
 function isInside(file: string, dir: string): boolean {

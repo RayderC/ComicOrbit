@@ -63,6 +63,16 @@ export function looksLikeCollection(name: string): boolean {
 }
 
 /**
+ * A name for a chapter that is really a whole book ("Secret Wars Omnibus Vol. 3"), so it isn't listed as
+ * "Chapter 3". Blank for single issues, which the number describes well enough.
+ */
+export function bookTitle(name: string): string {
+  if (/#\s*\d/.test(name)) return "";
+  if (!looksLikeCollection(name) && !/\b(?:vol(?:ume)?\.?|book)\s*\d/i.test(name)) return "";
+  return name.replace(/\s*\((?:19|20)\d{2}[^)]*\)\s*$/, "").trim();
+}
+
+/**
  * Fills in numbers for a batch: keeps good guesses, and gives anything missing or repeated the next free
  * number after the highest one in use (existing chapters included).
  */
