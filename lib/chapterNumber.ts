@@ -73,6 +73,18 @@ export function bookTitle(name: string): string {
 }
 
 /**
+ * What to call a chapter on screen. A comic that is a whole book goes by its name, or "Vol. 3" where space is
+ * short. Everything else, manga included, is "Chapter 3" / "Ch. 3".
+ */
+export function chapterLabel(c: { type: string; number: number; title?: string | null }, short = false): string {
+  const n = Number.isInteger(c.number) ? String(c.number) : String(parseFloat(c.number.toFixed(2)));
+  const book = c.type === "comic" ? bookTitle(c.title || "") : "";
+  if (!book) return `${short ? "Ch." : "Chapter"} ${n}`;
+  if (!short) return book;
+  return /\b(?:vol(?:ume)?\.?|book)\s*\d/i.test(book) ? `Vol. ${n}` : "Full book";
+}
+
+/**
  * Fills in numbers for a batch: keeps good guesses, and gives anything missing or repeated the next free
  * number after the highest one in use (existing chapters included).
  */

@@ -11,8 +11,9 @@ const spreadStart = (p: number) => (p <= 0 ? 0 : p % 2 === 1 ? p : p - 1);
 
 interface Props {
   seriesId: number;
-  seriesTitle: string;
   chapter: { id: number; number: number; title: string; page_count: number };
+  /** What the top bar says. */
+  heading: string;
   initialPage: number;
   nextChapterId: number | null;
   prevChapterId: number | null;
@@ -21,7 +22,7 @@ interface Props {
 }
 
 export default function ReaderViewer({
-  seriesId, seriesTitle, chapter, initialPage, nextChapterId, prevChapterId, prevChapterPageCount, readingMode,
+  seriesId, heading, chapter, initialPage, nextChapterId, prevChapterId, prevChapterPageCount, readingMode,
 }: Props) {
   const router = useRouter();
   const [page, setPage] = useState(Math.max(0, Math.min(initialPage, chapter.page_count - 1)));
@@ -284,7 +285,7 @@ export default function ReaderViewer({
   const topBar = (
     <div className={topbarClass}>
       <Link href={`/library/${seriesId}`} className="btn btn-ghost btn-sm">← Back</Link>
-      <div className="reader-title">{seriesTitle} — Chapter {chapter.number}</div>
+      <div className="reader-title">{heading}</div>
       {readingMode !== "webtoon" && total > 2 && (
         <button type="button" className="btn btn-ghost btn-sm reader-spread-btn" onClick={cycleSpread}
           aria-label={`Two pages: ${spreadPref}`} title="Show two pages side by side">

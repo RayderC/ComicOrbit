@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { getPageSession } from "@/lib/authServer";
 import db from "@/lib/db";
+import { chapterLabel } from "@/lib/chapterNumber";
 import Link from "next/link";
 
 interface ContinueItem {
@@ -13,6 +14,7 @@ interface ContinueItem {
   type: string;
   chapter_id: number;
   chapter_number: number;
+  chapter_title: string;
   page: number;
   page_count: number;
 }
@@ -25,12 +27,15 @@ interface NextUpItem {
   type: string;
   chapter_id: number;
   chapter_number: number;
+  chapter_title: string;
   page_count: number;
 }
 
 interface RecentChapter {
+  type: string;
   chapter_id: number;
   chapter_number: number;
+  chapter_title: string;
   series_id: number;
   series_title: string;
   cover_path: string;
@@ -51,6 +56,9 @@ interface FavoriteSeries {
   is_complete: number;
 }
 
+const label = (c: { type: string; chapter_number: number; chapter_title: string }) =>
+  chapterLabel({ type: c.type, number: c.chapter_number, title: c.chapter_title }, true);
+
 interface RecommendedSeries {
   id: number;
   title: string;
@@ -59,10 +67,6 @@ interface RecommendedSeries {
   cover_updated_at: string;
   status: string;
   is_complete: number;
-}
-
-function formatChapter(n: number): string {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
 function ShelfCard({
@@ -152,7 +156,7 @@ export default async function Home() {
   try {
     const raw = db.prepare(`
       SELECT s.id as series_id, s.title as series_title, s.cover_path, s.updated_at as cover_updated_at, s.type,
-             c.id as chapter_id, c.number as chapter_number,
+             c.id as chapter_id, c.number as chapter_number, c.title as chapter_title,
              p.page, c.page_count
       FROM read_progress p
       JOIN chapters c ON c.id = p.chapter_id
@@ -204,7 +208,7 @@ export default async function Home() {
       SELECT
         s.id AS series_id, s.title AS series_title,
         s.cover_path, s.updated_at AS cover_updated_at, s.type,
-        c.id AS chapter_id, c.number AS chapter_number, c.page_count
+        c.id AS chapter_id, c.number AS chapter_number, c.title AS chapter_title, c.page_count
       FROM next_chapter nc
       JOIN chapters c ON c.series_id = nc.series_id AND c.number = nc.next_number
       JOIN series s ON s.id = nc.series_id
@@ -222,10 +226,11 @@ export default async function Home() {
         SELECT series_id, MAX(downloaded_at) AS last FROM chapters GROUP BY series_id ORDER BY last DESC LIMIT 20
       ),
       batch AS (
-        SELECT c.id, c.series_id, c.number, l.last FROM chapters c JOIN latest l ON l.series_id = c.series_id
+        SELECT c.id, c.series_id, c.number, c.title, l.last FROM chapters c JOIN latest l ON l.series_id = c.series_id
         WHERE c.downloaded_at >= datetime(l.last, '-1 day')
       )
       SELECT (SELECT b2.id FROM batch b2 WHERE b2.series_id = b.series_id ORDER BY b2.number ASC LIMIT 1) AS chapter_id,
+             (SELECT b2.title FROM batch b2 WHERE b2.series_id = b.series_id ORDER BY b2.number ASC LIMIT 1) AS chapter_title, s.type,
              MIN(b.number) AS chapter_number, MAX(b.number) AS last_number, COUNT(*) AS batch_count, b.series_id,
              s.title AS series_title, s.cover_path, s.updated_at AS cover_updated_at,
              CASE WHEN SUM(COALESCE(rp.completed, 0)) = COUNT(*) THEN 1 ELSE 0 END AS is_completed
@@ -316,7 +321,7 @@ export default async function Home() {
                 hasCover={!!item.cover_path}
                 coverUpdatedAt={item.cover_updated_at}
                 title={item.series_title}
-                subtitle={`Ch. ${item.chapter_number} · p. ${item.page + 1} / ${item.page_count}`}
+                subtitle={`${label(item)} · p. ${item.page + 1} / ${item.page_count}`}
                 progressPct={
                   item.page_count > 1
                     ? Math.round((item.page / (item.page_count - 1)) * 100)
@@ -337,7 +342,7 @@ export default async function Home() {
                 hasCover={!!item.cover_path}
                 coverUpdatedAt={item.cover_updated_at}
                 title={item.series_title}
-                subtitle={`Next: Ch. ${formatChapter(item.chapter_number)}`}
+                subtitle={`Next: ${label(item)}`}
                 badge="NEXT"
               />
             ))}
@@ -354,7 +359,7 @@ export default async function Home() {
                 hasCover={!!ch.cover_path}
                 coverUpdatedAt={ch.cover_updated_at}
                 title={ch.series_title}
-                subtitle={ch.batch_count > 1 ? `${ch.batch_count} new · Ch. ${ch.chapter_number}–${ch.last_number}` : `Ch. ${ch.chapter_number}`}
+                subtitle={ch.batch_count > 1 ? `${ch.batch_count} new · Ch. ${ch.chapter_number}–${ch.last_number}` : label(ch)}
                 isComplete={ch.is_completed === 1}
               />
             ))}

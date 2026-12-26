@@ -61,3 +61,13 @@ test("whole books get a name, single issues don't", async () => {
   assert.equal(bookTitle("Saga #54 (2018)"), "");
   assert.equal(bookTitle("Batman Vol. 3 #12"), "");
 });
+
+test("screens call a whole comic by its name, and manga chapters by number", async () => {
+  const { chapterLabel } = await import("../lib/chapterNumber.ts");
+  const omnibus = { type: "comic", number: 3, title: "Secret Wars - Battleworld Omnibus Vol. 3" };
+  assert.equal(chapterLabel(omnibus), "Secret Wars - Battleworld Omnibus Vol. 3");
+  assert.equal(chapterLabel(omnibus, true), "Vol. 3");
+  assert.equal(chapterLabel({ type: "comic", number: 1, title: "Teen Titans - Raven (TPB)" }, true), "Full book");
+  assert.equal(chapterLabel({ type: "comic", number: 54, title: "" }), "Chapter 54");
+  assert.equal(chapterLabel({ type: "manga", number: 10.5, title: "Volume 2 Extras" }, true), "Ch. 10.5");
+});

@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { authenticateBasic, BASIC_CHALLENGE } from "@/lib/basicAuth";
 import { feedToXml, OPDS_ACQUISITION_TYPE, CBZ_MIME } from "@/lib/opds";
 import db from "@/lib/db";
+import { bookTitle } from "@/lib/chapterNumber";
 
 export const runtime = "nodejs";
 
 interface SeriesRow {
+  type: string;
   id: number;
   title: string;
   description: string;
@@ -34,7 +36,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!Number.isFinite(seriesId)) return new NextResponse("Bad id", { status: 400 });
 
   const series = db.prepare(`
-    SELECT id, title, description, updated_at, cover_path FROM series WHERE id = ?
+    SELECT id, title, type, description, updated_at, cover_path FROM series WHERE id = ?
   `).get(seriesId) as SeriesRow | undefined;
   if (!series) return new NextResponse("Series not found", { status: 404 });
 
@@ -52,7 +54,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     upHref: "/opds/library",
     startHref: "/opds",
     entries: chapters.map((c) => {
-      const label = formatChapterLabel(c.number, c.title);
+      const label = formatChapterLabel(series.type, c.number, c.title);
       return {
         id: `urn:comicorbit:chapter:${c.id}`,
         title: label,
@@ -79,7 +81,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   });
 }
 
-function formatChapterLabel(num: number, title: string): string {
+function formatChapterLabel(type: string, num: number, title: string): string {
+  // A whole book goes by its own name.
+  if (type === "comic" && bookTitle(title)) return title;
   const n = Number.isInteger(num) ? String(num) : num.toFixed(1);
   return title ? `Chapter ${n}: ${title}` : `Chapter ${n}`;
 }
