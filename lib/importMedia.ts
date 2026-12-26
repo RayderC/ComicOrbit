@@ -4,7 +4,7 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import db, { getSiteConfig } from "./db";
+import db from "./db";
 import { convertInputs, ConvertError, type InputFile } from "./mediaConvert";
 import { assignNumbers } from "./chapterNumber";
 import { streamCbzImage, sniffImageExt } from "./cbz";

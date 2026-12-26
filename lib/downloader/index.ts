@@ -1,6 +1,6 @@
 import path from "path";
 import fs from "fs";
-import db, { getSiteConfig } from "../db";
+import db from "../db";
 import { writeCbz, countCbzPages } from "../cbz";
 import { sanitizeFsName } from "../url";
 import { safeFetch } from "../safeUrl";

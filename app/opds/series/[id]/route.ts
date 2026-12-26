@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateBasic, BASIC_CHALLENGE } from "@/lib/basicAuth";
-import { feedToXml, nowIso, OPDS_ACQUISITION_TYPE, CBZ_MIME } from "@/lib/opds";
+import { feedToXml, OPDS_ACQUISITION_TYPE, CBZ_MIME } from "@/lib/opds";
 import db from "@/lib/db";
 
 export const runtime = "nodejs";
