@@ -2,7 +2,7 @@
 // saved copies of the pages. When a site changes its layout, the tests in tests/parsers.test.mjs fail
 // first, instead of downloads quietly finding nothing.
 import * as cheerio from "cheerio";
-import { guessChapterNumber, looksLikeCollection } from "../../chapterNumber";
+import { bookTitle, guessChapterNumber, looksLikeCollection } from "../../chapterNumber";
 
 const clean = (s: string) => s.replace(/\s+/g, " ").replace(/[–—]/g, "-").trim();
 
@@ -195,6 +195,21 @@ export function gcChaptersFromPosts(posts: { url: string; title: string }[], ser
     const had = byNumber.get(c.number);
     // Same number twice: keep the wider pack, else the first (newest) post.
     if (!had || ((c.range?.[1] ?? 0) - (c.range?.[0] ?? 0) > (had.range?.[1] ?? 0) - (had.range?.[0] ?? 0))) byNumber.set(c.number, c);
+  }
+  return [...byNumber.values()].sort((a, b) => a.number - b.number);
+}
+
+export interface GcVolume { url: string; title: string; number: number; size: string; }
+
+/** The posts that are numbered volumes of this very series, one per number, in order. Single issues never count. */
+export function gcVolumesOf(posts: { url: string; title: string; size?: string }[], seriesTitle: string): GcVolume[] {
+  const base = norm(gcBaseTitle(seriesTitle));
+  if (!base) return [];
+  const byNumber = new Map<number, GcVolume>();
+  for (const p of posts) {
+    if (norm(gcBaseTitle(p.title)) !== base || !bookTitle(p.title)) continue;
+    const n = guessChapterNumber(p.title.replace(/\((?:[^)]*)\)/g, " "), gcBaseTitle(p.title));
+    if (n != null && !byNumber.has(n)) byNumber.set(n, { url: p.url, title: clean(p.title), number: n, size: p.size ?? "" });
   }
   return [...byNumber.values()].sort((a, b) => a.number - b.number);
 }

@@ -56,8 +56,8 @@ interface FavoriteSeries {
   is_complete: number;
 }
 
-const label = (c: { type: string; chapter_number: number; chapter_title: string }) =>
-  chapterLabel({ type: c.type, number: c.chapter_number, title: c.chapter_title }, true);
+const label = (c: { type: string; chapter_number: number; chapter_title: string; series_title: string }) =>
+  chapterLabel({ type: c.type, number: c.chapter_number, title: c.chapter_title, seriesTitle: c.series_title }, true);
 
 interface RecommendedSeries {
   id: number;

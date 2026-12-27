@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AdminsOnly } from "@/app/components/AdminsOnly";
 import Icon from "@/app/components/Icon";
 import Modal from "@/app/components/Modal";
+import MissingVolumes from "@/app/components/MissingVolumes";
 import { useMe } from "@/app/components/MeContext";
 import { FOLLOWABLE, sourceLabel } from "@/lib/sourceLabels";
 
@@ -155,6 +156,8 @@ export default function SeriesEditor({ params }: { params: Promise<{ id: string 
       </div>
 
       {note && <div className={`active-banner${note.bad ? " error" : ""}`} role="status"><span className="active-dot" /><span>{note.text}</span></div>}
+
+      {s.source === "getcomics" && <MissingVolumes seriesId={s.id} showCheck />}
 
       <div className="tabs">
         <button className={`tab ${tab === "chapters" ? "active" : ""}`} onClick={() => setTab("chapters")}>Chapters</button>

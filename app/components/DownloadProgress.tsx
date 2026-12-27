@@ -142,12 +142,12 @@ export default function DownloadProgress() {
                 <span className={`type-badge type-${q.type}`}>{q.type}</span>{" "}
                 {q.source}{chapter ? ` • ${chapter}` : ""}
               </div>
-              <div className="progress-bar" style={{ marginTop: "8px" }}>
+              <div className="progress-bar" style={{ marginTop: "8px" }} role="progressbar" aria-label={q.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
                 <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
               </div>
               {err && <p className="form-error" style={{ marginTop: "8px" }}>{err}</p>}
             </div>
-            <span className={`progress-status ${status}`}>{status}</span>
+            <span className={`progress-status ${status}`}>{status}{status === "downloading" || (status === "paused" && pct > 0) ? ` ${Math.round(pct)}%` : ""}</span>
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               {(status === "error" || status === "paused" || status === "done") && (
                 <button className="btn btn-secondary btn-sm" onClick={() => handleRetry(q.id)}>Retry</button>

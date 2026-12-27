@@ -31,6 +31,8 @@ export interface ChapterRef {
   externalId: string;
   number: number;
   title?: string;
+  /** The post is one complete book (a graphic novel), not an issue of something. */
+  book?: boolean;
 }
 
 export type ChapterPayload =

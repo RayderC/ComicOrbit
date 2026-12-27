@@ -71,3 +71,11 @@ test("screens call a whole comic by its name, and manga chapters by number", asy
   assert.equal(chapterLabel({ type: "comic", number: 54, title: "" }), "Chapter 54");
   assert.equal(chapterLabel({ type: "manga", number: 10.5, title: "Volume 2 Extras" }, true), "Ch. 10.5");
 });
+
+test("a graphic novel named like its series is a whole book too", async () => {
+  const { chapterLabel } = await import("../lib/chapterNumber.ts");
+  const c = { type: "comic", number: 1, title: "Teen Titans - Starfire", seriesTitle: "Teen Titans - Starfire (2024)" };
+  assert.equal(chapterLabel(c), "Teen Titans - Starfire");
+  assert.equal(chapterLabel(c, true), "Full book");
+  assert.equal(chapterLabel({ ...c, title: "" }), "Chapter 1");
+});

@@ -181,6 +181,17 @@ function open(): Database.Database {
     // "Add to series": a job that fetches from another source than the series' own.
     `ALTER TABLE download_queue ADD COLUMN source TEXT NOT NULL DEFAULT ''`,
     `ALTER TABLE download_queue ADD COLUMN source_url TEXT NOT NULL DEFAULT ''`,
+    // Volumes a search found that the series' own page doesn't list. Only downloaded when someone says so.
+    `CREATE TABLE IF NOT EXISTS missing_volumes (
+      series_id INTEGER NOT NULL,
+      url TEXT NOT NULL,
+      title TEXT NOT NULL,
+      number REAL NOT NULL,
+      size TEXT NOT NULL DEFAULT '',
+      dismissed INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (series_id, url),
+      FOREIGN KEY (series_id) REFERENCES series(id) ON DELETE CASCADE
+    )`,
   ];
 
   if (!isBuildPhase) {

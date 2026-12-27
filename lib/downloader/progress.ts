@@ -15,8 +15,10 @@ export interface ProgressState {
 
 type Listener = (snapshot: ProgressState[]) => void;
 
-const state = new Map<number, ProgressState>();
-const listeners = new Set<Listener>();
+// Kept on globalThis: the downloader and the page that streams progress are built as separate bundles, and
+// each would otherwise get its own copy of this module and never see the other's updates.
+const g = globalThis as unknown as { __comicorbitProgress?: { state: Map<number, ProgressState>; listeners: Set<Listener> } };
+const { state, listeners } = (g.__comicorbitProgress ??= { state: new Map(), listeners: new Set() });
 
 export function publish(s: ProgressState) {
   state.set(s.queueId, s);

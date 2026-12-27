@@ -5,6 +5,7 @@ import { StatusBadge } from "@/app/components/StatusBadge";
 import ChapterList, { type Chapter } from "@/app/components/ChapterList";
 import SeriesDetailActions from "./SeriesDetailActions";
 import DescriptionExpander from "@/app/components/DescriptionExpander";
+import MissingVolumes from "@/app/components/MissingVolumes";
 import db from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +88,8 @@ export default async function SeriesDetail({
             )}
           </div>
         </div>
+
+        {isAdmin && series.source === "getcomics" && <MissingVolumes seriesId={series.id} />}
 
         <h2 className="section-title" style={{ fontSize: "20px", marginBottom: "12px" }}>
           Chapters <span style={{ color: "var(--text-subtle)", fontSize: "14px", fontFamily: "var(--font-mono)" }}>{`// ${chapters.length}`}</span>

@@ -10,7 +10,8 @@ import { enqueueChapterNotification } from "../notificationOutbox";
 import { buildComicInfoXml } from "../comicinfo";
 import type { Source } from "./sources/types";
 import { importIntoSeries, setCoverIfMissing } from "../importMedia";
-import { bookTitle } from "../chapterNumber";
+import { bookTitle, dropYear } from "../chapterNumber";
+import { checkMissing } from "../missingVolumes";
 import { rootForType } from "../libraryRoots";
 
 const POLL_MS = 5000;
@@ -278,8 +279,10 @@ async function runJob(job: QueueRow): Promise<void> {
       return;
     }
 
+    // A whole book goes by its name, not "Chapter 3".
+    const book = series.type === "comic" ? bookTitle(ch.title || "") || (ch.book ? dropYear(ch.title || "") : "") : "";
     setStatus(job.id, {
-      current_chapter: series.one_shot === 1 ? series.title : `Chapter ${ch.number}`,
+      current_chapter: series.one_shot === 1 ? series.title : book || `Chapter ${ch.number}`,
       progress_pct: Math.round((completed / todo.length) * 100),
     });
 
@@ -310,7 +313,7 @@ async function runJob(job: QueueRow): Promise<void> {
         try {
           // A file someone picked to add to this series goes in even if its number is taken (next free number);
           // the series' own downloads skip what it already has.
-          const r = await importIntoSeries(s.id, inputs, { number: ch.number, title: bookTitle(ch.title || ""), onExisting: override ? "renumber" : "skip", consumeInputs: true });
+          const r = await importIntoSeries(s.id, inputs, { number: ch.number, title: book, onExisting: override ? "renumber" : "skip", consumeInputs: true });
           if (r.added.length === 0 && r.skipped.length === 0) throw new Error("nothing readable in the download");
         } finally {
           if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -402,6 +405,7 @@ async function runJob(job: QueueRow): Promise<void> {
   aborts.delete(job.id);
   // Page-by-page chapters don't go through importIntoSeries, which does this for whole files.
   if (completed > 0) await setCoverIfMissing(s.id, folder).catch((e) => console.warn("[downloader] cover:", e));
+  if (!override) await offerMissing(s.id, sourceId, sourceUrl);
   if (failed > 0) {
     // Report it, so the queue doesn't say "complete" with chapters missing. Retrying only fetches what's missing.
     setStatus(job.id, {
@@ -430,6 +434,13 @@ export function cancelJobForSeries(seriesId: number) {
     if (c) { c.abort(); aborts.delete(id); }
     remove(id);
   }
+}
+
+/** For a followed series (a tag page): looks for volumes that page leaves out, to offer on the series' page. */
+async function offerMissing(seriesId: number, source: string, url: string): Promise<void> {
+  if (source !== "getcomics" || !/\/tag\//.test(url)) return;
+  try { await checkMissing(seriesId); }
+  catch (e) { console.warn(`[downloader] looking for missing volumes of series ${seriesId}:`, (e as Error).message); }
 }
 
 export async function scanAllSeries(): Promise<void> {
@@ -461,6 +472,8 @@ export async function scanAllSeries(): Promise<void> {
         db.prepare("INSERT INTO download_queue (series_id) VALUES (?)").run(s.id);
         queued++;
         console.log(`[downloader] scan: queued series ${s.id} for update`);
+      } else {
+        await offerMissing(s.id, s.source, s.source_url);
       }
     } catch (e) {
       console.warn(`[downloader] scan: series ${s.id} failed:`, (e as Error).message);

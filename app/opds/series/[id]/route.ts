@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authenticateBasic, BASIC_CHALLENGE } from "@/lib/basicAuth";
 import { feedToXml, OPDS_ACQUISITION_TYPE, CBZ_MIME } from "@/lib/opds";
 import db from "@/lib/db";
-import { bookTitle } from "@/lib/chapterNumber";
+import { chapterLabel } from "@/lib/chapterNumber";
 
 export const runtime = "nodejs";
 
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     upHref: "/opds/library",
     startHref: "/opds",
     entries: chapters.map((c) => {
-      const label = formatChapterLabel(series.type, c.number, c.title);
+      const label = formatChapterLabel(series, c.number, c.title);
       return {
         id: `urn:comicorbit:chapter:${c.id}`,
         title: label,
@@ -81,9 +81,10 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   });
 }
 
-function formatChapterLabel(type: string, num: number, title: string): string {
+function formatChapterLabel(series: SeriesRow, num: number, title: string): string {
   // A whole book goes by its own name.
-  if (type === "comic" && bookTitle(title)) return title;
+  const label = chapterLabel({ type: series.type, number: num, title, seriesTitle: series.title });
+  if (!label.startsWith("Chapter ")) return label;
   const n = Number.isInteger(num) ? String(num) : num.toFixed(1);
   return title ? `Chapter ${n}: ${title}` : `Chapter ${n}`;
 }

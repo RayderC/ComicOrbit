@@ -10,7 +10,7 @@ import { safeDownloadToFile, isSafeExternalUrlResolved } from "../../safeUrl";
 import { slugify } from "../../url";
 import { guessChapterNumber } from "../../chapterNumber";
 import { workRoot } from "../../importMedia";
-import { parseGcList, parseGcPost, gcDownloadPlan, gcBaseTitle, gcIssueRange, gcChaptersFromPosts, isBotWall } from "./parsers";
+import { parseGcList, parseGcPost, gcDownloadPlan, gcBaseTitle, gcIssueRange, gcChaptersFromPosts, gcVolumesOf, isBotWall, type GcVolume } from "./parsers";
 import type { ChapterPayload, ChapterRef, ProgressFn, SearchResult, SeriesMetadata, Source } from "./types";
 
 const MAX_FILE = 8 * 1024 * 1024 * 1024;
@@ -84,6 +84,17 @@ export async function resolveDownload(url: string, signal?: AbortSignal): Promis
   return u;
 }
 
+/**
+ * Volumes of a series found by searching the site. A series' own tag page can leave some out (the tag for
+ * "Secret Wars - Battleworld Omnibus" lists only Vol. 3), and only a search turns up the rest.
+ */
+export async function findVolumes(seriesTitle: string): Promise<GcVolume[]> {
+  const first = parseGcList(await page(`${gcBase()}/?s=${encodeURIComponent(gcBaseTitle(seriesTitle))}`));
+  const posts = [...first.posts];
+  if (first.nextPage) posts.push(...parseGcList(await page(first.nextPage)).posts);
+  return gcVolumesOf(posts, seriesTitle);
+}
+
 export const getcomicsSource: Source = {
   id: "getcomics",
   type: "comic",
@@ -146,8 +157,9 @@ export const getcomicsSource: Source = {
       return gcChaptersFromPosts(posts, tagName).map((c) => ({ externalId: c.url, number: c.number, title: c.title }));
     }
     const p = parseGcPost(await page(url));
-    const n = gcIssueRange(p.title)?.[0] ?? guessChapterNumber(p.title.replace(/\((?:[^)]*)\)/g, " "), gcBaseTitle(p.title)) ?? 1;
-    return [{ externalId: url, number: n, title: p.title }];
+    const n = gcIssueRange(p.title)?.[0] ?? guessChapterNumber(p.title.replace(/\((?:[^)]*)\)/g, " "), gcBaseTitle(p.title));
+    // No issue or volume number anywhere in the name: the post is a book of its own.
+    return [{ externalId: url, number: n ?? 1, title: p.title, book: n == null }];
   },
 
   async fetchChapter(ref: ChapterRef, onProgress: ProgressFn, signal?: AbortSignal): Promise<ChapterPayload> {

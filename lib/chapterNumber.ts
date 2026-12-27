@@ -69,6 +69,11 @@ export function looksLikeCollection(name: string): boolean {
 export function bookTitle(name: string): string {
   if (/#\s*\d/.test(name)) return "";
   if (!looksLikeCollection(name) && !/\b(?:vol(?:ume)?\.?|book)\s*\d/i.test(name)) return "";
+  return dropYear(name);
+}
+
+/** "Teen Titans - Starfire (2024)" → "Teen Titans - Starfire". */
+export function dropYear(name: string): string {
   return name.replace(/\s*\((?:19|20)\d{2}[^)]*\)\s*$/, "").trim();
 }
 
@@ -76,9 +81,12 @@ export function bookTitle(name: string): string {
  * What to call a chapter on screen. A comic that is a whole book goes by its name, or "Vol. 3" where space is
  * short. Everything else, manga included, is "Chapter 3" / "Ch. 3".
  */
-export function chapterLabel(c: { type: string; number: number; title?: string | null }, short = false): string {
+export function chapterLabel(c: { type: string; number: number; title?: string | null; seriesTitle?: string }, short = false): string {
   const n = Number.isInteger(c.number) ? String(c.number) : String(parseFloat(c.number.toFixed(2)));
-  const book = c.type === "comic" ? bookTitle(c.title || "") : "";
+  const title = (c.title || "").trim();
+  // A graphic novel's title has no "Vol." or "TPB" to go by; it's simply the same as its series.
+  const whole = !!title && !!c.seriesTitle && dropYear(title).toLowerCase() === dropYear(c.seriesTitle).toLowerCase();
+  const book = c.type === "comic" ? bookTitle(title) || (whole ? title : "") : "";
   if (!book) return `${short ? "Ch." : "Chapter"} ${n}`;
   if (!short) return book;
   return /\b(?:vol(?:ume)?\.?|book)\s*\d/i.test(book) ? `Vol. ${n}` : "Full book";

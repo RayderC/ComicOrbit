@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import ReaderViewer from "@/app/components/ReaderViewer";
 import db from "@/lib/db";
-import { chapterLabel } from "@/lib/chapterNumber";
+import { chapterLabel, dropYear } from "@/lib/chapterNumber";
 import { getPageSession } from "@/lib/authServer";
 
 export const dynamic = "force-dynamic";
@@ -53,8 +53,8 @@ export default async function ReaderPage({
     : "ltr") as "ltr" | "rtl" | "webtoon";
 
   // A whole book's own name already says which series it is.
-  const label = chapterLabel({ type: series.type, number: chapter.number, title: chapter.title });
-  const heading = label.startsWith(series.title) ? label : `${series.title} — ${label}`;
+  const label = chapterLabel({ type: series.type, number: chapter.number, title: chapter.title, seriesTitle: series.title });
+  const heading = label.startsWith(dropYear(series.title)) ? label : `${series.title} — ${label}`;
 
   return (
     <ReaderViewer
