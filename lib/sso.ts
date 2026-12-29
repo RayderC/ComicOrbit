@@ -46,7 +46,7 @@ const asAccount = (r: Row | undefined): SsoAccount | undefined =>
   r && { id: r.id, username: r.username, role: r.is_admin ? "admin" : "user", ext: r.amethyst_id, roleAt: r.role_at };
 
 /** ComicOrbit's accounts, for the Amethyst sign-in (see accountForPass). */
-const accounts: SsoAccounts = {
+export const accounts: SsoAccounts = {
   app: "ComicOrbit",
   roles: ["user", "admin"],
   byExt: ext => asAccount(db.prepare(`SELECT ${COLS} FROM users WHERE amethyst_id = ?`).get(ext) as Row | undefined),

@@ -115,7 +115,7 @@ export function amethystOrigin(input: unknown): string | null {
 }
 
 /** An account in the app, as the Amethyst sign-in sees it. `roleAt` is when its role last changed (ms, 0 = never). */
-export type SsoAccount = { id: number; username: string; role: string; ext: string | null; roleAt: number };
+export type SsoAccount = { id: number; username: string; role: string; ext: string | null; roleAt: number; selfMade?: boolean };
 
 /** How an app looks up, makes and changes its accounts for an Amethyst sign-in. */
 export interface SsoAccounts {
@@ -125,7 +125,7 @@ export interface SsoAccounts {
   byExt(ext: string): SsoAccount | undefined;
   byName(name: string): SsoAccount | undefined;
   /** Makes an account nobody can sign in to with a password (an admin can set one later). Throws a readable message if the name won't do. */
-  create(name: string, role: string, roleAt: number): SsoAccount;
+  create(name: string, role: string, roleAt: number, byAdmin?: boolean): SsoAccount;
   /** Links an account to an Amethyst user, or unlinks it (null). */
   link(id: number, ext: string | null): void;
   setRole(id: number, role: string, roleAt: number): void;
@@ -155,6 +155,10 @@ export function accountForPass(p: SsoPass, a: SsoAccounts): SsoAccount {
     acct = a.byName(p.sub);
     if (acct && acct.ext && p.ext && acct.ext !== p.ext) {
       throw new Error(`The ${a.app} account "${acct.username}" belongs to a different Amethyst user. An admin can set which ${a.app} account to use in Amethyst under Users → Apps.`);
+    }
+    // Anyone can pick any name on an open sign-up page, so a matching name alone isn't enough there.
+    if (acct?.selfMade && !acct.ext && !p.exact) {
+      throw new Error(`Someone signed up to ${a.app} as "${acct.username}" themselves. If that's you, an admin can link it in Amethyst under Users.`);
     }
     if (!acct) {
       if (!p.create) throw new Error(`There's no ${a.app} account named "${p.sub}". An admin can make one, or let Amethyst make it (Amethyst → Users → Apps).`);
